@@ -33,9 +33,11 @@ class _CanliTakipEkraniState extends State<CanliTakipEkrani> {
   late Timer _animTimer;
 
   HaritaKatmanTipi? _kullaniciKatmani;
-  double _ilerleme = 0.22; // 0.0 -> 1.0 arası hat üzerinde araç konumu
+  bool _simulasyonOnizleme = false;
+  DateTime _simdi = DateTime.now();
+  double _ilerleme = 0.22; // Simülasyon modunda 0.0 -> 1.0 arası araç konumu
   double _nabiz = 0.0; // Mavi GPS noktası nabız fazı
-  int _seciliAracIndex = 0; // 0: Gidiş aracı, 1: Dönüş aracı
+  int _seciliAracIndex = 0;
   String? _seciliDurakId;
 
   @override
@@ -45,7 +47,10 @@ class _CanliTakipEkraniState extends State<CanliTakipEkrani> {
     _animTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (!mounted) return;
       setState(() {
-        _ilerleme = (_ilerleme + 0.0020) % 1.0;
+        _simdi = DateTime.now();
+        if (_simulasyonOnizleme) {
+          _ilerleme = (_ilerleme + 0.0020) % 1.0;
+        }
         _nabiz = (_nabiz + 0.08) % 1.0;
       });
     });
@@ -101,27 +106,61 @@ class _CanliTakipEkraniState extends State<CanliTakipEkrani> {
     final yonOklari = HaritaRotaServisi.rotaYonOklari(duraklar, adet: 6);
     final hatKm = HaritaRotaServisi.rotaUzunluguKm(duraklar);
 
-    final arac1 = aracKonumuVeAcisi(
-      duraklar,
-      _ilerleme,
-      rotaNoktalari: rotaNoktalari,
-      duraklarArasiDakika: aktifHat.duraklarArasiDakika,
-    );
-    final arac2 = aracKonumuVeAcisi(
-      tersDuraklar,
-      (_ilerleme + 0.48) % 1.0,
-      duraklarArasiDakika: aktifHat.duraklarArasiDakika,
-    );
+    final aktifAraclar = _simulasyonOnizleme
+        ? <CanliSeferAraci>[
+            CanliSeferAraci(
+              id: '${aktifHat.id}_sim_g',
+              hat: aktifHat,
+              donusMu: false,
+              kalkisSaati: 'Önizleme',
+              ilerleme: _ilerleme,
+              plaka: aktifHat.tip == HatTipi.otobus
+                  ? '29 BLD 014'
+                  : '29 M 0029',
+              hizKms: 38,
+              doluluk: 'Müsait',
+              simulasyonMu: true,
+            ),
+            CanliSeferAraci(
+              id: '${aktifHat.id}_sim_d',
+              hat: aktifHat,
+              donusMu: true,
+              kalkisSaati: 'Önizleme',
+              ilerleme: (_ilerleme + 0.48) % 1.0,
+              plaka: aktifHat.tip == HatTipi.otobus
+                  ? '29 BLD 029'
+                  : '29 M 0061',
+              hizKms: 34,
+              doluluk: 'Orta Yoğun',
+              simulasyonMu: true,
+            ),
+          ]
+        : provider.aktifSeferAraclari(aktifHat, _simdi);
 
-    final seciliArac = _seciliAracIndex == 0 ? arac1 : arac2;
-    final plaka = _seciliAracIndex == 0
-        ? (aktifHat.tip == HatTipi.otobus ? '29 BLD 014' : '29 M 0029')
-        : (aktifHat.tip == HatTipi.otobus ? '29 BLD 029' : '29 M 0061');
-    final hizKms = _seciliAracIndex == 0 ? 38 : 34;
-    final doluluk = _seciliAracIndex == 0 ? 'Müsait' : 'Orta Yoğun';
-    final yonAdi = _seciliAracIndex == 0
-        ? '${duraklar.last.ad} yönü'
-        : '${duraklar.first.ad} yönü';
+    final aracKonumlari = aktifAraclar
+        .map(
+          (a) => aracKonumuVeAcisi(
+            a.donusMu ? tersDuraklar : duraklar,
+            a.ilerleme,
+            rotaNoktalari: a.donusMu ? null : rotaNoktalari,
+            duraklarArasiDakika: aktifHat.duraklarArasiDakika,
+          ),
+        )
+        .toList();
+
+    final guvenliIndex = aktifAraclar.isEmpty
+        ? 0
+        : _seciliAracIndex.clamp(0, aktifAraclar.length - 1);
+    final seciliSefer =
+        aktifAraclar.isEmpty ? null : aktifAraclar[guvenliIndex];
+    final seciliArac =
+        aracKonumlari.isEmpty ? null : aracKonumlari[guvenliIndex];
+    final yonAdi = seciliSefer == null
+        ? ''
+        : (seciliSefer.donusMu
+            ? '${duraklar.first.ad} yönü'
+            : '${duraklar.last.ad} yönü');
+    final sonrakiSeferMetni = provider.sonrakiKalkisBilgisi(aktifHat, _simdi);
 
     final seciliDurak = _seciliDurakId != null &&
             duraklar.any((d) => d.id == _seciliDurakId)
@@ -253,27 +292,18 @@ class _CanliTakipEkraniState extends State<CanliTakipEkrani> {
                           onTap: () => _konumumaOdakla(provider),
                         ),
 
-                        // Canlı hareket eden araçlar (yol eğimine göre dönen yön göstergeli)
-                        _canliAracIsaretcisi(
-                          konum: arac1.$1,
-                          aci: arac1.$2,
-                          hat: aktifHat,
-                          secili: _seciliAracIndex == 0,
-                          onTap: () => setState(() {
-                            _seciliAracIndex = 0;
-                            _seciliDurakId = null;
-                          }),
-                        ),
-                        _canliAracIsaretcisi(
-                          konum: arac2.$1,
-                          aci: arac2.$2,
-                          hat: aktifHat,
-                          secili: _seciliAracIndex == 1,
-                          onTap: () => setState(() {
-                            _seciliAracIndex = 1;
-                            _seciliDurakId = null;
-                          }),
-                        ),
+                        // Gerçek sefer saatine veya simülasyon önizlemesine göre araçlar
+                        for (var i = 0; i < aracKonumlari.length; i++)
+                          _canliAracIsaretcisi(
+                            konum: aracKonumlari[i].$1,
+                            aci: aracKonumlari[i].$2,
+                            hat: aktifHat,
+                            secili: i == guvenliIndex,
+                            onTap: () => setState(() {
+                              _seciliAracIndex = i;
+                              _seciliDurakId = null;
+                            }),
+                          ),
                       ],
                     ),
 
@@ -303,6 +333,7 @@ class _CanliTakipEkraniState extends State<CanliTakipEkrani> {
                               setState(() {
                                 _aktifHatId = h.id;
                                 _seciliDurakId = null;
+                                _seciliAracIndex = 0;
                               });
                               _rotayiSigdir(yeniRota);
                             },
@@ -454,7 +485,9 @@ class _CanliTakipEkraniState extends State<CanliTakipEkrani> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Sıradaki durak: ${seciliArac.$3.ad}',
+                                        seciliArac != null
+                                            ? 'Sıradaki durak: ${seciliArac.$3.ad}'
+                                            : sonrakiSeferMetni,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -468,183 +501,321 @@ class _CanliTakipEkraniState extends State<CanliTakipEkrani> {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: karanlik
-                                        ? GumusTema.basari
-                                            .withValues(alpha: 0.20)
-                                        : const Color(0xFFDCFCE7),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: const Text(
-                                    '2 araç aktif',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: GumusTema.basari,
+                                if (_simulasyonOnizleme)
+                                  GestureDetector(
+                                    onTap: () => setState(
+                                      () => _simulasyonOnizleme = false,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 9,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: GumusTema.seftaliRengi(context),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: GumusTema.turuncu
+                                              .withValues(alpha: 0.45),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Önizleme · Canlıya dön',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: GumusTema.turuncu,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                else if (aktifAraclar.isNotEmpty)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: karanlik
+                                          ? GumusTema.basari
+                                              .withValues(alpha: 0.20)
+                                          : const Color(0xFFDCFCE7),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      '${aktifAraclar.length} araç yolda',
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: GumusTema.basari,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: GumusTema.arkaPlanRengi(context),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: GumusTema.kenarlikRengi(context),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'Sefer dışı',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: GumusTema.metinIkincilRengi(
+                                          context,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
                               ],
                             ),
                             const SizedBox(height: 11),
 
-                            // Gidiş / Dönüş araç seçici satırı
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _AracSecimHapi(
-                                    etiket: 'Araç 1 · Gidiş',
-                                    secili: _seciliAracIndex == 0,
-                                    renk: aktifHat.renk,
-                                    onTap: () {
-                                      setState(() => _seciliAracIndex = 0);
-                                      _harita.move(arac1.$1, 15.4);
-                                    },
+                            if (seciliSefer == null || seciliArac == null) ...[
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: GumusTema.arkaPlanRengi(context),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: GumusTema.kenarlikRengi(context),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _AracSecimHapi(
-                                    etiket: 'Araç 2 · Dönüş',
-                                    secili: _seciliAracIndex == 1,
-                                    renk: aktifHat.renk,
-                                    onTap: () {
-                                      setState(() => _seciliAracIndex = 1);
-                                      _harita.move(arac2.$1, 15.4);
-                                    },
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Şu an yolda aktif araç yok',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: GumusTema.metinAnaRengi(context),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      sonrakiSeferMetni,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: GumusTema.metinIkincilRengi(
+                                          context,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: FilledButton.icon(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: GumusTema.turuncu,
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 10,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                          ),
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            _simulasyonOnizleme = true;
+                                            _seciliAracIndex = 0;
+                                          });
+                                        },
+                                        icon: const Icon(
+                                          Icons.play_arrow_rounded,
+                                          size: 18,
+                                        ),
+                                        label: const Text(
+                                          'Simülasyon Önizle',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
+                              ),
+                            ] else ...[
+                              // Aktif sefer araç seçici satırı
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    for (var i = 0;
+                                        i < aktifAraclar.length;
+                                        i++) ...[
+                                      if (i > 0) const SizedBox(width: 8),
+                                      SizedBox(
+                                        width: aktifAraclar.length <= 2
+                                            ? (MediaQuery.of(context)
+                                                        .size
+                                                        .width -
+                                                    68) /
+                                                2
+                                            : 150,
+                                        child: _AracSecimHapi(
+                                          etiket: aktifAraclar[i].simulasyonMu
+                                              ? 'Araç ${i + 1} · ${aktifAraclar[i].donusMu ? 'Dönüş' : 'Gidiş'}'
+                                              : '${aktifAraclar[i].kalkisSaati} · ${aktifAraclar[i].donusMu ? 'Dönüş' : 'Gidiş'}',
+                                          secili: i == guvenliIndex,
+                                          renk: aktifHat.renk,
+                                          onTap: () {
+                                            setState(
+                                              () => _seciliAracIndex = i,
+                                            );
+                                            _harita.move(
+                                              aracKonumlari[i].$1,
+                                              15.4,
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 10),
 
-                            // Canlı telemetri şeridi (Plaka, Hız, Doluluk, Kalan dk)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 9,
-                              ),
-                              decoration: BoxDecoration(
-                                color: GumusTema.seftaliRengi(context),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: GumusTema.seftaliKenarRengi(context),
+                              // Canlı telemetri şeridi (Plaka, Hız, Doluluk, Kalan dk)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 9,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: GumusTema.seftaliRengi(context),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color:
+                                        GumusTema.seftaliKenarRengi(context),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        '${seciliSefer.plaka} · ${seciliSefer.hizKms} km/s · ${seciliSefer.doluluk} · ${hatKm.toStringAsFixed(1).replaceAll('.', ',')} km',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color:
+                                              GumusTema.metinAnaRengi(context),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      '~${seciliArac.$4} dk',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w800,
+                                        color: GumusTema.turuncu,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: Row(
+                              const SizedBox(height: 10),
+
+                              // Alt aksiyon satırı: Araca odakla + Araç detayı
+                              Row(
                                 children: [
                                   Expanded(
-                                    child: Text(
-                                      '$plaka · $hizKms km/s · $doluluk · ${hatKm.toStringAsFixed(1).replaceAll('.', ',')} km',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: GumusTema.metinAnaRengi(context),
+                                    child: OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor:
+                                            GumusTema.metinAnaRengi(context),
+                                        side: BorderSide(
+                                          color:
+                                              GumusTema.kenarlikRengi(context),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 9,
+                                          horizontal: 10,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      onPressed: () =>
+                                          _harita.move(seciliArac.$1, 16.0),
+                                      icon: Icon(
+                                        Icons.gps_fixed_rounded,
+                                        size: 16,
+                                        color: aktifHat.renk,
+                                      ),
+                                      label: const Text(
+                                        'Aracı Takip Et',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    '~${seciliArac.$4} dk',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                      color: GumusTema.turuncu,
+                                  Expanded(
+                                    flex: 2,
+                                    child: FilledButton.tonalIcon(
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor:
+                                            GumusTema.seftaliRengi(context),
+                                        foregroundColor: GumusTema.turuncu,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 9,
+                                          horizontal: 10,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      onPressed: () => aracDetaySheetAc(
+                                        context,
+                                        hat: aktifHat,
+                                        plaka: seciliSefer.plaka,
+                                        yonAdi: yonAdi,
+                                        siradakiDurak: seciliArac.$3,
+                                        kalanDakika: seciliArac.$4,
+                                        doluluk: seciliSefer.doluluk,
+                                        hizKms: seciliSefer.hizKms,
+                                        enYakinDurak: enYakinDurak,
+                                        enYakinDurakMetre: enYakinDurakMetre,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.info_outline_rounded,
+                                        size: 16,
+                                      ),
+                                      label: const Text(
+                                        'Araç detayı',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                            const SizedBox(height: 10),
-
-                            // Alt aksiyon satırı: Araca odakla + Google/Apple Haritalar koordinatı kopyala
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor:
-                                          GumusTema.metinAnaRengi(context),
-                                      side: BorderSide(
-                                        color:
-                                            GumusTema.kenarlikRengi(context),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 9,
-                                        horizontal: 10,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    onPressed: () =>
-                                        _harita.move(seciliArac.$1, 16.0),
-                                    icon: Icon(
-                                      Icons.gps_fixed_rounded,
-                                      size: 16,
-                                      color: aktifHat.renk,
-                                    ),
-                                    label: const Text(
-                                      'Aracı Takip Et',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  flex: 2,
-                                  child: FilledButton.tonalIcon(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor:
-                                          GumusTema.seftaliRengi(context),
-                                      foregroundColor: GumusTema.turuncu,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 9,
-                                        horizontal: 10,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    onPressed: () => aracDetaySheetAc(
-                                      context,
-                                      hat: aktifHat,
-                                      plaka: plaka,
-                                      yonAdi: yonAdi,
-                                      siradakiDurak: seciliArac.$3,
-                                      kalanDakika: seciliArac.$4,
-                                      doluluk: doluluk,
-                                      hizKms: hizKms,
-                                      enYakinDurak: enYakinDurak,
-                                      enYakinDurakMetre: enYakinDurakMetre,
-                                    ),
-                                    icon: const Icon(
-                                      Icons.info_outline_rounded,
-                                      size: 16,
-                                    ),
-                                    label: const Text(
-                                      'Araç detayı',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                            ],
                           ],
                         ),
                       ),

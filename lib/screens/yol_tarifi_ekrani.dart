@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../services/konum_servisi.dart';
 import '../services/ulasim_provider.dart';
 import '../theme/gumus_tema.dart';
 import '../widgets/ortak.dart';
@@ -26,6 +27,40 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
       _neredenId = _nereyeId;
       _nereyeId = gecici;
     });
+  }
+
+  String _mesafeYazi(double metre) {
+    if (metre < 1000) return '${metre.round()} m';
+    return '${(metre / 1000).toStringAsFixed(1).replaceAll('.', ',')} km';
+  }
+
+  String _saatFormat(DateTime t) {
+    final s = t.hour.toString().padLeft(2, '0');
+    final d = t.minute.toString().padLeft(2, '0');
+    return '$s:$d';
+  }
+
+  Future<void> _enYakinDuraktanBasla(BuildContext context) async {
+    final provider = context.read<UlasimProvider>();
+    try {
+      final konum = await KonumServisi.mevcutKonum();
+      provider.konumGuncelle(konum);
+    } on KonumHatasi catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text('${e.mesaj} Merkez referans konumu kullanıldı.'),
+          ),
+        );
+      }
+    }
+    final enYakin = provider.enYakinDuraklar(
+      provider.kullaniciKonumu,
+      limit: 1,
+    );
+    if (!mounted || enYakin.isEmpty) return;
+    setState(() => _neredenId = enYakin.first.key.id);
   }
 
   Future<void> _durakSecModal(
@@ -122,6 +157,10 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
     final nereden = provider.durakBul(_neredenId);
     final nereye = provider.durakBul(_nereyeId);
     final rotalar = provider.rotaBul(_neredenId, _nereyeId);
+    final ucretsizKart =
+        provider.sadeModAktif || (provider.aktifKartOrNull?.ucretsizMi ?? false);
+    final baslangicMesafe = provider.duragaMesafe(nereden);
+    final yurumeDk = (baslangicMesafe / 75).ceil().clamp(1, 60);
     final karanlik = GumusTema.karanlikMi(context);
     final turuncuVurgu =
         karanlik ? GumusTema.turuncuAcik : GumusTema.turuncuKoyu;
@@ -233,6 +272,76 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                   ],
                 ),
               ),
+              const SizedBox(height: 10),
+
+              // Yürüme mesafesi & "En yakın durağım" şeridi
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: GumusTema.kartRengi(context),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: GumusTema.kenarlikRengi(context)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.directions_walk_rounded,
+                      size: 17,
+                      color: turuncuVurgu,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Başlangıç durağına ~$yurumeDk dk yürüyüş (${_mesafeYazi(baslangicMesafe)})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.2,
+                          fontWeight: FontWeight.w500,
+                          color: GumusTema.metinIkincilRengi(context),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => _enYakinDuraktanBasla(context),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: GumusTema.seftaliRengi(context),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.my_location_rounded,
+                              size: 13.5,
+                              color: turuncuVurgu,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'En yakın durağım',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: turuncuVurgu,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 12),
 
               // Hızlı varış noktaları
@@ -294,7 +403,11 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                     ),
                   ),
                   Text(
-                    provider.ogrenciKarti ? 'Öğrenci tarifesi' : 'Tam tarife',
+                    ucretsizKart
+                        ? '65+ Ücretsiz'
+                        : (provider.ogrenciKarti
+                            ? 'Öğrenci tarifesi'
+                            : 'Tam tarife'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -333,8 +446,15 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                 ...List.generate(rotalar.length, (index) {
                   final rota = rotalar[index];
                   final enHizli = index == 0;
-                  final ucret =
-                      rota.toplamUcret(ogrenci: provider.ogrenciKarti);
+                  final ucret = rota.toplamUcret(
+                    ogrenci: provider.ogrenciKarti,
+                    ucretsiz: ucretsizKart,
+                  );
+                  final sonrakiKalkis =
+                      provider.adimIcinSonrakiKalkis(rota.adimlar.first);
+                  final kalkisMetni = sonrakiKalkis != null
+                      ? 'İlk araç ~${(sonrakiKalkis.difference(DateTime.now()).inSeconds / 60).ceil().clamp(1, 999)} dk sonra · ${_saatFormat(sonrakiKalkis)}'
+                      : 'Sonraki sefer yarın ${rota.adimlar.first.hat.ilkSaat}';
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 14),
@@ -391,8 +511,31 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.schedule_rounded,
+                                size: 14.5,
+                                color: sonrakiKalkis != null
+                                    ? GumusTema.basari
+                                    : GumusTema.metinSolukRengi(context),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                kalkisMetni,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: sonrakiKalkis != null
+                                      ? GumusTema.basari
+                                      : GumusTema.metinIkincilRengi(context),
+                                ),
+                              ),
+                            ],
+                          ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Divider(
                               height: 1,
                               color: GumusTema.ayiriciRengi(context),
@@ -477,7 +620,9 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Gümüş Kart: ${tlFormatla(ucret)}',
+                                  ucretsizKart
+                                      ? 'Gümüş Kart: ₺0,00 (Ücretsiz)'
+                                      : 'Gümüş Kart: ${tlFormatla(ucret)}',
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,

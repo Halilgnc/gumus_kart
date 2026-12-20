@@ -796,16 +796,22 @@ Uri appleHaritaUri(LatLng k, String etiket, {bool yuruyus = false}) {
   return Uri.parse('https://maps.apple.com/?ll=$lat,$lng&q=$etiketKodlu');
 }
 
-/// Verilen bağlantıyı dış harita uygulamasında veya tarayıcıda açar;
-/// açılamazsa bağlantıyı panoya kopyalar.
+/// Verilen bağlantıyı önce dış harita uygulamasında açmayı dener; yüklü değilse
+/// uygulama içi veya varsayılan tarayıcıya düşer; hiçbiri açılamazsa panoya kopyalar.
 Future<void> disHaritadaAc(BuildContext context, Uri uri) async {
-  var acildi = false;
-  try {
-    acildi = await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (_) {
-    acildi = false;
+  const modlar = [
+    LaunchMode.externalApplication,
+    LaunchMode.inAppBrowserView,
+    LaunchMode.platformDefault,
+  ];
+  for (final mod in modlar) {
+    try {
+      final acildi = await launchUrl(uri, mode: mod);
+      if (acildi) return;
+    } catch (_) {
+      // Sonraki açma yöntemini dene.
+    }
   }
-  if (acildi) return;
   await Clipboard.setData(ClipboardData(text: uri.toString()));
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(

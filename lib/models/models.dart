@@ -209,8 +209,13 @@ class RotaOnerisi {
   int get toplamSureDakika =>
       adimlar.fold(0, (t, a) => t + a.sureDakika) + (aktarmali ? 5 : 0);
 
-  double toplamUcret({bool ogrenci = false}) => adimlar.fold(
-      0.0, (t, a) => t + (ogrenci ? a.hat.ogrenciUcret : a.hat.tamUcret));
+  double toplamUcret({bool ogrenci = false, bool ucretsiz = false}) {
+    if (ucretsiz) return 0.0;
+    return adimlar.fold(
+      0.0,
+      (t, a) => t + (ogrenci ? a.hat.ogrenciUcret : a.hat.tamUcret),
+    );
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -726,4 +731,29 @@ class YerelHesap {
       kayitTarihi: DateTime.parse(m['kayitTarihi'] as String),
     );
   }
+}
+
+/// Gerçek sefer tarifesine veya simülasyon önizlemesine göre yolda olan araç.
+class CanliSeferAraci {
+  final String id;
+  final Hat hat;
+  final bool donusMu;
+  final String kalkisSaati;
+  final double ilerleme;
+  final String plaka;
+  final int hizKms;
+  final String doluluk;
+  final bool simulasyonMu;
+
+  const CanliSeferAraci({
+    required this.id,
+    required this.hat,
+    required this.donusMu,
+    required this.kalkisSaati,
+    required this.ilerleme,
+    required this.plaka,
+    required this.hizKms,
+    required this.doluluk,
+    this.simulasyonMu = false,
+  });
 }

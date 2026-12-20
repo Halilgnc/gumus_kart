@@ -69,7 +69,12 @@ lib/
 ├── theme/
 │   └── gumus_tema.dart           # Light & warm obsidian dark design system
 ├── services/
-│   ├── ulasim_provider.dart      # Central ChangeNotifier state hub
+│   ├── ulasim_provider.dart      # Central ChangeNotifier state hub (modular parts)
+│   ├── provider/
+│   │   ├── hesap_yonetimi.dart       # Auth, guest mode, 4-digit PIN & 65+ mode
+│   │   ├── cuzdan_yonetimi.dart      # Multi-card wallet, top-up, auto-fill & QR
+│   │   ├── sefer_rota_yonetimi.dart  # Schedules, routing, alarms & live trips
+│   │   └── sehirler_arasi_yonetimi.dart # Trabzon & Bayburt ticketing & refunds
 │   ├── hesap_servisi.dart        # Local multi-account auth, salted hashing & PIN
 │   ├── harita_rota_servisi.dart  # Realistic route geometry & vehicle motion math
 │   ├── hava_servisi.dart         # Open-Meteo live weather & ice alert service
