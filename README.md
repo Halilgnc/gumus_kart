@@ -45,7 +45,9 @@ The complete end-to-end system flow — from launch and role-based onboarding th
 ### Digital Wallet, Payments & QR Boarding
 - **Multi-Card Wallet (`cuzdan_ekrani.dart`):** Manual physical 29 Gümüş Kart linking (with kiosk map shortcut), card renaming, tariff switching, balance-transfer deletion, P2P balance transfers, monthly summary, and customizable auto top-up rules.
 - **Card Payment & 3D Secure Flow (`odeme_ekrani.dart`):** Formatted card input with TROY / VISA / Mastercard detection, saved cards, simulated 6-digit 3D Secure SMS verification, and digital receipt.
-- **60-Second Dynamic QR Boarding (`qr_binis_sheet.dart`):** Countdown-protected QR pass with route selection, Full (`₺30`) / Student (`₺25`) / Short Distance (`₺20`) fares, and automatic low-balance local notifications (`bildirim_servisi.dart`).
+- **60-Second Dynamic QR Boarding & 60-Min Transfers (`qr_binis_sheet.dart`):** Countdown-protected QR pass with dynamic fares (Full `₺30`, Student `₺25`, Short Distance `₺20`), automatic **50% 60-minute transfer discount** (`₺15` Full / `₺12.50` Student on a different line) with live home-screen countdown, and low-balance local notifications (`bildirim_servisi.dart`).
+- **Offline Mode & Sync Queue (`baglanti_servisi.dart`, `cevrimdisi_yonetimi.dart`):** Live offline banner, cached Open-Meteo weather timestamps, up to 3 queued offline QR rides & feedback reports, card-checkout offline guard, and a Profile test toggle.
+- **Municipal Admin Panel (`yonetici_ekrani.dart`, `yonetici_yonetimi.dart`):** 4-tab admin dashboard (`admin@gumushane.bel.tr` / `admin29`) with KPI summary, Student/65+ visa approvals, instant announcement & ice-warning broadcasting, and live city-wide fare updates.
 
 ### Regional Intercity Ticketing
 - **Gümüşhane ↔ Trabzon & Bayburt (`sehirler_arasi_ekrani.dart`, `bilet_al_ekrani.dart`):** Bidirectional minibus schedules via Yeni Zigana Tunnel and Vauk Pass, 7-day date picker, 16-seat **2+1** interactive seat map, direct card or wallet checkout, PNR/QR tickets, and refundable cancellation.
@@ -72,15 +74,18 @@ lib/
 │   ├── ulasim_provider.dart      # Central ChangeNotifier state hub (modular parts)
 │   ├── provider/
 │   │   ├── hesap_yonetimi.dart       # Auth, guest mode, 4-digit PIN & 65+ mode
-│   │   ├── cuzdan_yonetimi.dart      # Multi-card wallet, top-up, auto-fill & QR
+│   │   ├── cuzdan_yonetimi.dart      # Multi-card wallet, top-up, transfers & QR
 │   │   ├── sefer_rota_yonetimi.dart  # Schedules, routing, alarms & live trips
-│   │   └── sehirler_arasi_yonetimi.dart # Trabzon & Bayburt ticketing & refunds
+│   │   ├── sehirler_arasi_yonetimi.dart # Trabzon & Bayburt ticketing & refunds
+│   │   ├── cevrimdisi_yonetimi.dart  # Offline state & pending sync queue
+│   │   └── yonetici_yonetimi.dart    # Admin panel: news, tariffs & visa review
+│   ├── baglanti_servisi.dart     # Lightweight connectivity check helper
 │   ├── hesap_servisi.dart        # Local multi-account auth, salted hashing & PIN
 │   ├── harita_rota_servisi.dart  # Realistic route geometry & vehicle motion math
 │   ├── hava_servisi.dart         # Open-Meteo live weather & ice alert service
 │   ├── konum_servisi.dart        # Geolocator permissions & GPS helper
 │   └── bildirim_servisi.dart     # Local notification bridge (low balance alerts)
-├── screens/                      # 17 feature screens (Auth, Home, Senior Mode, Map, Wallet, Tickets...)
+├── screens/                      # 18 feature screens (Auth, Home, Senior Mode, Admin, Map, Wallet, Tickets...)
 └── widgets/                      # Reusable UI, map layers, QR pass & vehicle detail sheet
 docs/
 ├── system_flowchart.png          # High-resolution system architecture flowchart

@@ -291,6 +291,7 @@ class _SadeAnaEkranState extends State<SadeAnaEkran> {
                 MaterialPageRoute(builder: (_) => const GeriBildirimEkrani()),
               ),
             ),
+            const CevrimdisiDurumSeridi(),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),

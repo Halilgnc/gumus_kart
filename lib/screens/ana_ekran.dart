@@ -5,6 +5,7 @@ import '../services/hava_servisi.dart';
 import '../services/ulasim_provider.dart';
 import '../theme/gumus_tema.dart';
 import '../widgets/ortak.dart';
+import '../widgets/qr_binis_sheet.dart';
 import 'alarm_ekrani.dart';
 import 'canli_takip_ekrani.dart';
 import 'cuzdan_ekrani.dart';
@@ -202,6 +203,7 @@ class _AnaSayfaSekmesiState extends State<AnaSayfaSekmesi> {
             onTap: () => provider.karanlikModDegistir(!karanlik),
           ),
         ),
+        const CevrimdisiDurumSeridi(),
         Expanded(
           child: ZamanlayiciYenileyici(
             builder: (context, simdi) {
@@ -214,6 +216,7 @@ class _AnaSayfaSekmesiState extends State<AnaSayfaSekmesi> {
               final siradaki = seferler.first;
               final kalanDk = siradaki.kalanDakika(simdi).clamp(1, 59);
               final ilkDuyuru = provider.duyurular.first;
+              final aktarmaDk = provider.aktarmaKalanDakika(simdi: simdi);
 
               return ListView(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
@@ -262,6 +265,59 @@ class _AnaSayfaSekmesiState extends State<AnaSayfaSekmesi> {
                     ),
                   ),
                   const SizedBox(height: 14),
+
+                  // 60 dk Aktarma Hakkı Canlı Geri Sayım Şeridi (B3)
+                  if (aktarmaDk > 0) ...[
+                    Material(
+                      color: GumusTema.basari.withValues(
+                        alpha: karanlik ? 0.20 : 0.12,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => qrBinisSheetGoster(context),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 11,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: GumusTema.basari.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.swap_horiz_rounded,
+                                color: GumusTema.basari,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Aktarma hakkın aktif · $aktarmaDk dk kaldı'
+                                  '${provider.sonBinisHatKodu != null ? ' (${provider.sonBinisHatKodu} sonrası)' : ''}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: GumusTema.basari,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.qr_code_2_rounded,
+                                color: GumusTema.basari,
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
 
                   // Gümüşhane Anlık Hava Durumu & Buzlanma Uyarısı Kartı (Madde 10)
                   _HavaDurumuKarti(
@@ -916,7 +972,9 @@ class _HavaDurumuKarti extends StatelessWidget {
                 Text(
                   hava == null
                       ? 'Anlık sıcaklık ve yol durumu kontrol ediliyor'
-                      : hava!.ulasimNotu,
+                      : (!hava!.canliVeri && hava!.olcumZamani != null
+                          ? 'Önbellek · Son ölçüm ${hava!.olcumZamani!.hour.toString().padLeft(2, '0')}:${hava!.olcumZamani!.minute.toString().padLeft(2, '0')} · ${hava!.ulasimNotu}'
+                          : hava!.ulasimNotu),
                   style: TextStyle(
                     fontSize: 12,
                     color: buz

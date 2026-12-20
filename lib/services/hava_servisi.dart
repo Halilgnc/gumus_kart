@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Gümüşhane anlık hava durumu ve buzlanma riski bilgisi.
 class GumusHavaDurumu {
@@ -10,6 +11,7 @@ class GumusHavaDurumu {
   final int wmoKodu;
   final double ruzgarKmh;
   final bool canliVeri;
+  final DateTime? olcumZamani;
 
   const GumusHavaDurumu({
     required this.sicaklik,
@@ -17,6 +19,7 @@ class GumusHavaDurumu {
     required this.wmoKodu,
     required this.ruzgarKmh,
     this.canliVeri = true,
+    this.olcumZamani,
   });
 
   String get durumMetni {
@@ -55,10 +58,40 @@ class GumusHavaDurumu {
   String get ulasimNotu => buzlanmaRiski
       ? 'Buzlanma & kış uyarısı: Bağlarbaşı ve 2. Etap TOKİ rampalarında 3-5 dk gecikme olabilir.'
       : 'Şehir içi güzergahlarda hava kaynaklı gecikme beklenmiyor.';
+
+  GumusHavaDurumu onbellekten() => GumusHavaDurumu(
+        sicaklik: sicaklik,
+        hissedilen: hissedilen,
+        wmoKodu: wmoKodu,
+        ruzgarKmh: ruzgarKmh,
+        canliVeri: false,
+        olcumZamani: olcumZamani,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'sicaklik': sicaklik,
+        'hissedilen': hissedilen,
+        'wmoKodu': wmoKodu,
+        'ruzgarKmh': ruzgarKmh,
+        'olcumZamani': olcumZamani?.toIso8601String(),
+      };
+
+  factory GumusHavaDurumu.fromJson(Map<String, dynamic> m) => GumusHavaDurumu(
+        sicaklik: (m['sicaklik'] as num).toDouble(),
+        hissedilen: (m['hissedilen'] as num).toDouble(),
+        wmoKodu: (m['wmoKodu'] as num).toInt(),
+        ruzgarKmh: (m['ruzgarKmh'] as num).toDouble(),
+        canliVeri: false,
+        olcumZamani: m['olcumZamani'] != null
+            ? DateTime.tryParse(m['olcumZamani'] as String)
+            : null,
+      );
 }
 
-/// Open-Meteo üzerinden ücretsiz ve anahtarsız Gümüşhane anlık hava durumu servisi.
+/// Open-Meteo üzerinden ücretsiz, anahtarsız ve önbellekli Gümüşhane hava durumu servisi.
 class HavaServisi {
+  static const String _onbellekAnahtari = 'onbellekHavaDurumu';
+
   static final Uri _endpoint = Uri.parse(
     'https://api.open-meteo.com/v1/forecast'
     '?latitude=40.4601&longitude=39.4808'
@@ -74,25 +107,59 @@ class HavaServisi {
     canliVeri: false,
   );
 
-  static Future<GumusHavaDurumu> gumushaneHavaGetir() async {
+  static Future<GumusHavaDurumu?> _onbellektenOku() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_onbellekAnahtari);
+      if (raw == null || raw.isEmpty) return null;
+      return GumusHavaDurumu.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> _onbellegeKaydet(GumusHavaDurumu hava) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_onbellekAnahtari, jsonEncode(hava.toJson()));
+    } catch (_) {
+      // Önbellek yazılamazsa uygulamayı engelleme.
+    }
+  }
+
+  static Future<GumusHavaDurumu> gumushaneHavaGetir({
+    bool cevrimdisiZorla = false,
+  }) async {
+    if (cevrimdisiZorla) {
+      return (await _onbellektenOku())?.onbellekten() ?? _varsayilan;
+    }
     try {
       final yanit =
           await http.get(_endpoint).timeout(const Duration(seconds: 6));
-      if (yanit.statusCode != 200) return _varsayilan;
+      if (yanit.statusCode != 200) {
+        return (await _onbellektenOku())?.onbellekten() ?? _varsayilan;
+      }
 
       final json = jsonDecode(yanit.body) as Map<String, dynamic>;
       final current = json['current'] as Map<String, dynamic>?;
-      if (current == null) return _varsayilan;
+      if (current == null) {
+        return (await _onbellektenOku())?.onbellekten() ?? _varsayilan;
+      }
 
-      return GumusHavaDurumu(
+      final taze = GumusHavaDurumu(
         sicaklik: (current['temperature_2m'] as num).toDouble(),
         hissedilen: (current['apparent_temperature'] as num).toDouble(),
         wmoKodu: (current['weather_code'] as num).toInt(),
         ruzgarKmh: (current['wind_speed_10m'] as num).toDouble(),
         canliVeri: true,
+        olcumZamani: DateTime.now(),
       );
+      await _onbellegeKaydet(taze);
+      return taze;
     } catch (_) {
-      return _varsayilan;
+      return (await _onbellektenOku())?.onbellekten() ?? _varsayilan;
     }
   }
 }

@@ -7,6 +7,7 @@ import '../theme/gumus_tema.dart';
 import 'ana_ekran.dart';
 import 'giris_ekrani.dart';
 import 'sade_ana_ekran.dart';
+import 'yonetici_ekrani.dart';
 
 /// Görsel 1'deki 29 GÜMÜŞ KART açılış (splash) ekranı.
 class AcilisEkrani extends StatefulWidget {
@@ -46,9 +47,11 @@ class _AcilisEkraniState extends State<AcilisEkrani>
         final provider = context.read<UlasimProvider>();
         final Widget hedef = !provider.oturumAcikMi
             ? const GirisEkrani()
-            : (provider.sadeModAktif
-                ? const SadeAnaEkran()
-                : const AnaEkran());
+            : (provider.yoneticiMi
+                ? const YoneticiEkrani()
+                : (provider.sadeModAktif
+                    ? const SadeAnaEkran()
+                    : const AnaEkran()));
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
             transitionDuration: const Duration(milliseconds: 450),

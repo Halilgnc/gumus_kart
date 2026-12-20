@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../models/models.dart';
+import '../services/ulasim_provider.dart';
 import '../theme/gumus_tema.dart';
 
 /// "09.48" formatı (tasarımdaki noktalı saat stili).
@@ -259,4 +261,90 @@ class _ZamanlayiciYenileyiciState extends State<ZamanlayiciYenileyici> {
   @override
   Widget build(BuildContext context) =>
       widget.builder(context, DateTime.now());
+}
+
+/// Çevrimdışı mod veya bekleyen işlem kuyruğu için ince üst bilgi şeridi (B2).
+class CevrimdisiDurumSeridi extends StatelessWidget {
+  const CevrimdisiDurumSeridi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<UlasimProvider>();
+    final cevrimdisi = provider.cevrimdisiMi;
+    final bekleyen = provider.bekleyenIslemler.length;
+
+    if (!cevrimdisi && bekleyen == 0) {
+      return const SizedBox.shrink();
+    }
+
+    final renk = cevrimdisi ? GumusTema.turuncuKoyu : GumusTema.basari;
+    final metin = cevrimdisi
+        ? 'Çevrimdışı mod · Kayıtlı saatler, biletler ve ${provider.kalanCevrimdisiBinisHakki} QR biniş hakkı aktif'
+        : '$bekleyen bekleyen işlem var · Senkronize et';
+
+    return Material(
+      color: renk,
+      child: InkWell(
+        onTap: cevrimdisi
+            ? () async {
+                final baglandi = await provider.baglantiKontrolEt();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Text(
+                      baglandi && !provider.cevrimdisiSimulasyon
+                          ? 'İnternet bağlantısı geri geldi.'
+                          : (provider.cevrimdisiSimulasyon
+                              ? 'Test amaçlı çevrimdışı mod açık. Profil\'den kapatabilirsiniz.'
+                              : 'Hâlâ internet bağlantısı bulunamadı.'),
+                    ),
+                  ),
+                );
+              }
+            : () {
+                final sayi = provider.bekleyenIslemleriSenkronizeEt();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Text(
+                      '$sayi bekleyen işlem başarıyla senkronize edildi.',
+                    ),
+                  ),
+                );
+              },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          child: Row(
+            children: [
+              Icon(
+                cevrimdisi ? Icons.wifi_off_rounded : Icons.cloud_done_rounded,
+                size: 15,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  metin,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11.8,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              if (!cevrimdisi)
+                const Icon(
+                  Icons.sync_rounded,
+                  size: 15,
+                  color: Colors.white,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

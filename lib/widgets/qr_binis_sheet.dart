@@ -89,9 +89,14 @@ class _DinamikQrBinisSheetState extends State<_DinamikQrBinisSheet> {
         : GumusTema.turuncuKoyu;
     final standartUcret = kart.ucretsizMi
         ? 0.0
-        : (kart.ogrenciMi ? _seciliHat.ogrenciUcret : _seciliHat.tamUcret);
-    final seciliUcret =
-        kart.ucretsizMi ? 0.0 : (_kisaMesafe ? 20.0 : standartUcret);
+        : (kart.ogrenciMi ? provider.ogrenciUcret : provider.tamUcret);
+    final aktarmaKalanDk = provider.aktarmaKalanDakika();
+    final aktarmaGecerli = provider.aktarmaGecerliMi(_seciliHat);
+    final ayniHatEngel = provider.ayniHatAktarmaEngeliMi(_seciliHat);
+    final seciliUcret = provider.qrBinisUcretiHesapla(
+      _seciliHat,
+      kisaMesafe: _kisaMesafe,
+    );
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -265,30 +270,129 @@ class _DinamikQrBinisSheetState extends State<_DinamikQrBinisSheet> {
                   ],
                 ),
               )
-            else
-              // Standart / Kısa Mesafe Seçimi
-              Row(
-                children: [
-                  Expanded(
-                    child: _TarifeSecenekKarti(
-                      baslik: 'Standart Hat',
-                      altYazi:
-                          '${tlFormatla(standartUcret)} · ${kart.ogrenciMi ? 'Öğrenci' : 'Tam'}',
-                      secili: !_kisaMesafe,
-                      onTap: () => setState(() => _kisaMesafe = false),
+            else ...[
+              if (aktarmaGecerli) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: GumusTema.basari.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: GumusTema.basari.withValues(alpha: 0.35),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _TarifeSecenekKarti(
-                      baslik: 'Kısa Mesafe',
-                      altYazi: '${tlFormatla(20.0)} · ≤3 durak',
-                      secili: _kisaMesafe,
-                      onTap: () => setState(() => _kisaMesafe = true),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.swap_horiz_rounded,
+                        color: GumusTema.basari,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '60 dk Aktarma İndirimi uygulandı · $aktarmaKalanDk dk kaldı (${provider.sonBinisHatKodu} → ${_seciliHat.kod})',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: GumusTema.basari,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ] else if (ayniHatEngel) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFFD97706).withValues(alpha: 0.35),
                     ),
                   ),
-                ],
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline_rounded,
+                        color: Color(0xFFB45309),
+                        size: 19,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Aynı hatta (${_seciliHat.kod}) aktarma uygulanmaz; indirim için farklı hat seçin.',
+                          style: const TextStyle(
+                            fontSize: 12.2,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFB45309),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (!aktarmaGecerli)
+                // Standart / Kısa Mesafe Seçimi
+                Row(
+                  children: [
+                    Expanded(
+                      child: _TarifeSecenekKarti(
+                        baslik: 'Standart Hat',
+                        altYazi:
+                            '${tlFormatla(standartUcret)} · ${kart.ogrenciMi ? 'Öğrenci' : 'Tam'}',
+                        secili: !_kisaMesafe,
+                        onTap: () => setState(() => _kisaMesafe = false),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _TarifeSecenekKarti(
+                        baslik: 'Kısa Mesafe',
+                        altYazi:
+                            '${tlFormatla(provider.kisaMesafeUcret)} · ≤3 durak',
+                        secili: _kisaMesafe,
+                        onTap: () => setState(() => _kisaMesafe = true),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+            if (provider.cevrimdisiMi) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: GumusTema.seftaliRengi(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  'Çevrimdışı mod: Kalan QR biniş hakkınız ${provider.kalanCevrimdisiBinisHakki}/${UlasimProvider.maxCevrimdisiBinis}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: turuncuVurgu,
+                  ),
+                ),
               ),
+            ],
             const SizedBox(height: 16),
 
             SizedBox(
@@ -305,16 +409,18 @@ class _DinamikQrBinisSheetState extends State<_DinamikQrBinisSheet> {
                 onPressed: () {
                   final basarili = provider.qrBinisYap(
                     _seciliHat,
-                    kisaMesafe: !kart.ucretsizMi && _kisaMesafe,
+                    kisaMesafe: !kart.ucretsizMi && !aktarmaGecerli && _kisaMesafe,
                   );
                   final oto = provider.sonOtomatikDolumTutariTuket();
+                  final hataMesaji = provider.sonBinisHataMesajiTuket();
                   Navigator.pop(context);
                   final mesaj = basarili
                       ? (kart.ucretsizMi
                           ? '${_seciliHat.kod} hattında ücretsiz biniş başarılı! İyi yolculuklar.'
-                          : '${_seciliHat.kod} hattında ${tlFormatla(seciliUcret)} biniş başarılı!'
+                          : '${_seciliHat.kod} hattında ${tlFormatla(seciliUcret)}${aktarmaGecerli ? ' (aktarma indirimli)' : ''} biniş başarılı!'
                               '${oto != null ? ' Otomatik dolum ile +${tlFormatla(oto)} yüklendi.' : ''}')
-                      : 'Yetersiz bakiye! Lütfen Gümüş Kart\'ınıza bakiye yükleyin.';
+                      : (hataMesaji ??
+                          'Yetersiz bakiye! Lütfen Gümüş Kart\'ınıza bakiye yükleyin.');
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(mesaj)),
                   );

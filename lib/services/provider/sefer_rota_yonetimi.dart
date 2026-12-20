@@ -47,15 +47,29 @@ extension SeferRotaYonetimiExtension on UlasimProvider {
     required String hatKodu,
     required String mesaj,
   }) {
+    final simdi = DateTime.now();
     _geriBildirimler.insert(
       0,
       GeriBildirimKaydi(
         kategori: kategori,
         hatKodu: hatKodu,
         mesaj: mesaj,
-        tarih: DateTime.now(),
+        tarih: simdi,
       ),
     );
+    if (cevrimdisiMi) {
+      _bekleyenIslemler.insert(
+        0,
+        BekleyenIslem(
+          id: 'gb_${simdi.microsecondsSinceEpoch}',
+          tur: 'geriBildirim',
+          baslik: '$kategori ($hatKodu)',
+          detay: mesaj,
+          tarih: simdi,
+        ),
+      );
+      _kaydet();
+    }
     _bildir();
   }
 

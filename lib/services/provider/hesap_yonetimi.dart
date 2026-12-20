@@ -72,6 +72,9 @@ extension HesapYonetimiExtension on UlasimProvider {
     required String sifre,
   }) async {
     final temizEposta = eposta.trim().toLowerCase();
+    if (temizEposta == UlasimProvider.adminEposta) {
+      return yoneticiGirisYap(eposta: temizEposta, sifre: sifre);
+    }
     final idx = _hesaplar.indexWhere(
       (h) => h.eposta.toLowerCase() == temizEposta,
     );

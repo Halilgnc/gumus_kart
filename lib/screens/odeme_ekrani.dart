@@ -95,6 +95,13 @@ class _OdemeEkraniState extends State<OdemeEkrani> {
 
   void _odemeBaslat(UlasimProvider provider) {
     setState(() => _hataMesaji = null);
+    if (provider.cevrimdisiMi) {
+      setState(
+        () => _hataMesaji =
+            'Banka / kredi kartı ödemesi için internet bağlantısı gereklidir.',
+      );
+      return;
+    }
 
     if (!widget.sadeceKartKaydetModu && !widget.biletOdemeModu) {
       final tutar = _girilenTutar;
@@ -430,6 +437,39 @@ class _OdemeEkraniState extends State<OdemeEkrani> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
         children: [
+          if (provider.cevrimdisiMi) ...[
+            Container(
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: GumusTema.turuncu.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: GumusTema.turuncu.withValues(alpha: 0.4),
+                ),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.wifi_off_rounded,
+                    color: GumusTema.turuncu,
+                    size: 20,
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Çevrimdışı moddasınız. Banka/kredi kartı ödemesi için internet bağlantısı gereklidir.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: GumusTema.turuncu,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
           if (widget.biletOdemeModu) ...[
             Container(
               decoration: BoxDecoration(

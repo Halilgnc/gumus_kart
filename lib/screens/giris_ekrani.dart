@@ -7,6 +7,7 @@ import '../services/ulasim_provider.dart';
 import '../theme/gumus_tema.dart';
 import 'ana_ekran.dart';
 import 'sade_ana_ekran.dart';
+import 'yonetici_ekrani.dart';
 
 /// Giriş Yap, Kayıt Ol (Öğrenci / Tam / 65 Yaş+) ve Misafir Olarak Devam Et ekranı.
 class GirisEkrani extends StatefulWidget {
@@ -49,8 +50,9 @@ class _GirisEkraniState extends State<GirisEkrani> {
   }
 
   void _yonlendir(UlasimProvider provider) {
-    final hedef =
-        provider.sadeModAktif ? const SadeAnaEkran() : const AnaEkran();
+    final Widget hedef = provider.yoneticiMi
+        ? const YoneticiEkrani()
+        : (provider.sadeModAktif ? const SadeAnaEkran() : const AnaEkran());
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => hedef),
       (_) => false,
@@ -107,6 +109,24 @@ class _GirisEkraniState extends State<GirisEkrani> {
   Future<void> _misafirGirisi(UlasimProvider provider) async {
     await provider.misafirGirisYap();
     if (!mounted) return;
+    _yonlendir(provider);
+  }
+
+  Future<void> _yoneticiHizliGiris(UlasimProvider provider) async {
+    setState(() {
+      _hataMesaji = null;
+      _islemSuruyor = true;
+    });
+    final hata = await provider.yoneticiGirisYap(
+      eposta: UlasimProvider.adminEposta,
+      sifre: UlasimProvider.adminSifre,
+    );
+    if (!mounted) return;
+    setState(() => _islemSuruyor = false);
+    if (hata != null) {
+      setState(() => _hataMesaji = hata);
+      return;
+    }
     _yonlendir(provider);
   }
 
@@ -552,6 +572,26 @@ class _GirisEkraniState extends State<GirisEkrani> {
                 icon: const Icon(Icons.explore_outlined, size: 20),
                 label: const Text(
                   'Misafir Olarak Devam Et',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: turuncuVurgu,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed:
+                    _islemSuruyor ? null : () => _yoneticiHizliGiris(provider),
+                icon: const Icon(Icons.admin_panel_settings_outlined, size: 19),
+                label: const Text(
+                  'Belediye Yönetici Girişi (Demo)',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),

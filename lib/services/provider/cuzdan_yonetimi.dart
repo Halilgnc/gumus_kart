@@ -247,15 +247,98 @@ extension CuzdanYonetimiExtension on UlasimProvider {
     return true;
   }
 
-  /// QR ile biniş simülasyonu (65+ ücretsiz, standart veya ₺20 kısa mesafe tarifesi).
+  // ---------------------------------------------------------------------------
+  // 60 Dakika Aktarma İndirimi Yardımcıları (B3)
+  // ---------------------------------------------------------------------------
+
+  /// Aktif kartın geçerli aktarma süresinden kalan dakikayı döndürür (0 = yok).
+  int aktarmaKalanDakika({DateTime? simdi}) {
+    if (!kartVarMi || _sonBinisZamani == null || _sonBinisHatId == null) {
+      return 0;
+    }
+    if (aktifKart.ucretsizMi || _sonBinisKartId != aktifKart.id) {
+      return 0;
+    }
+    final now = simdi ?? DateTime.now();
+    final gecenSaniye = now.difference(_sonBinisZamani!).inSeconds;
+    if (gecenSaniye < 0 || gecenSaniye >= 60 * 60) return 0;
+    return ((60 * 60 - gecenSaniye) / 60).ceil().clamp(1, 60);
+  }
+
+  /// Son biniş yapılan hattın kodunu döndürür (ör. "H1").
+  String? get sonBinisHatKodu {
+    if (_sonBinisHatId == null) return null;
+    for (final h in hatlar) {
+      if (h.id == _sonBinisHatId) return h.kod;
+    }
+    return null;
+  }
+
+  /// Seçili [hedefHat] için 60 dk aktarma indiriminin geçerli olup olmadığını döndürür.
+  bool aktarmaGecerliMi(Hat hedefHat, {DateTime? simdi}) =>
+      aktarmaKalanDakika(simdi: simdi) > 0 &&
+      _sonBinisHatId != null &&
+      _sonBinisHatId != hedefHat.id;
+
+  /// Aktarma hakkı aktifken aynı hatta tekrar binilmek istendiğinde true döner.
+  bool ayniHatAktarmaEngeliMi(Hat hedefHat, {DateTime? simdi}) =>
+      aktarmaKalanDakika(simdi: simdi) > 0 && _sonBinisHatId == hedefHat.id;
+
+  /// Verilen hat ve tarife seçimine göre QR biniş ücretini hesaplar.
+  double qrBinisUcretiHesapla(
+    Hat hat, {
+    bool kisaMesafe = false,
+    DateTime? simdi,
+  }) {
+    if (!kartVarMi || aktifKart.ucretsizMi) return 0.0;
+    if (aktarmaGecerliMi(hat, simdi: simdi)) {
+      return aktifKart.ogrenciMi ? _ogrenciAktarmaUcret : _tamAktarmaUcret;
+    }
+    if (kisaMesafe) return _kisaMesafeUcret;
+    return aktifKart.ogrenciMi ? _ogrenciUcret : _tamUcret;
+  }
+
+  /// QR ile biniş simülasyonu (65+ ücretsiz, 60 dk aktarma, kısa mesafe veya standart).
+  /// Çevrimdışıyken en fazla [UlasimProvider.maxCevrimdisiBinis] adet biniş kuyruğa alınır.
   bool qrBinisYap(Hat hat, {bool kisaMesafe = false}) {
-    if (_kartlar.isEmpty) return false;
-    final double ucret = aktifKart.ucretsizMi
-        ? 0.0
-        : (kisaMesafe
-            ? 20.0
-            : (aktifKart.ogrenciMi ? hat.ogrenciUcret : hat.tamUcret));
-    if (aktifKart.bakiye < ucret) return false;
+    _sonBinisHataMesaji = null;
+    if (_kartlar.isEmpty) {
+      _sonBinisHataMesaji = 'Önce bir Gümüş Kart ekleyin.';
+      return false;
+    }
+    if (cevrimdisiMi && kalanCevrimdisiBinisHakki <= 0) {
+      _sonBinisHataMesaji =
+          'Çevrimdışı en fazla ${UlasimProvider.maxCevrimdisiBinis} biniş yapılabilir. Devam etmek için internete bağlanın.';
+      return false;
+    }
+
+    final simdi = DateTime.now();
+    final aktarmaMi = aktarmaGecerliMi(hat, simdi: simdi);
+    final ucret = qrBinisUcretiHesapla(
+      hat,
+      kisaMesafe: kisaMesafe,
+      simdi: simdi,
+    );
+    if (aktifKart.bakiye < ucret) {
+      _sonBinisHataMesaji =
+          'Yetersiz bakiye! Lütfen Gümüş Kart\'ınıza bakiye yükleyin.';
+      return false;
+    }
+
+    final cevrimdisiEtiket = cevrimdisiMi ? ' · Çevrimdışı kuyrukta' : '';
+    final String altBaslik;
+    if (aktifKart.ucretsizMi) {
+      altBaslik = 'QR Biniş · 65 Yaş+ Ücretsiz$cevrimdisiEtiket';
+    } else if (aktarmaMi) {
+      altBaslik = 'QR Biniş · 60 dk Aktarma İndirimi$cevrimdisiEtiket';
+    } else if (kisaMesafe) {
+      altBaslik =
+          'QR Biniş · Kısa mesafe (₺${_kisaMesafeUcret.toStringAsFixed(0)})$cevrimdisiEtiket';
+    } else {
+      altBaslik =
+          'QR Biniş · ${aktifKart.ogrenciMi ? 'Öğrenci tarifesi' : 'Tam tarife'}$cevrimdisiEtiket';
+    }
+
     _kartlar[aktifKartIndex] =
         aktifKart.kopyala(bakiye: aktifKart.bakiye - ucret);
     _islemler.insert(
@@ -263,15 +346,41 @@ extension CuzdanYonetimiExtension on UlasimProvider {
       CuzdanIslem(
         kartId: aktifKart.id,
         baslik: '${hat.kod} · ${hat.ad}',
-        altBaslik: aktifKart.ucretsizMi
-            ? 'QR Biniş · 65 Yaş+ Ücretsiz'
-            : 'QR Biniş · ${kisaMesafe ? 'Kısa mesafe (₺20)' : (aktifKart.ogrenciMi ? 'Öğrenci tarifesi' : 'Tam tarife')}',
+        altBaslik: altBaslik,
         tutar: -ucret,
         tur: IslemTuru.binis,
-        tarih: DateTime.now(),
+        tarih: simdi,
       ),
     );
-    _otomatikDolumKontrolEt();
+
+    if (cevrimdisiMi) {
+      _bekleyenIslemler.insert(
+        0,
+        BekleyenIslem(
+          id: 'bkl_${simdi.microsecondsSinceEpoch}',
+          tur: 'qrBinis',
+          baslik: '${hat.kod} · QR Biniş',
+          detay: '${aktifKart.etiket} · ${aktarmaMi ? 'Aktarma' : 'Standart'}',
+          tarih: simdi,
+          tutar: ucret,
+        ),
+      );
+    }
+
+    // Aktarma hakkı kullanıldıysa sıfırla; değilse ve kart ücretsiz değilse 60 dk başlat.
+    if (aktarmaMi) {
+      _sonBinisZamani = null;
+      _sonBinisHatId = null;
+      _sonBinisKartId = null;
+    } else if (!aktifKart.ucretsizMi) {
+      _sonBinisZamani = simdi;
+      _sonBinisHatId = hat.id;
+      _sonBinisKartId = aktifKart.id;
+    }
+
+    if (!cevrimdisiMi) {
+      _otomatikDolumKontrolEt();
+    }
     _dusukBakiyeBildirimKontrolEt();
     _bildir();
     _kaydet();

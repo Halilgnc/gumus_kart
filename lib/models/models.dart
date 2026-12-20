@@ -179,6 +179,20 @@ class Duyuru {
     required this.tarihEtiketi,
     this.onemli = false,
   });
+
+  Map<String, dynamic> toJson() => {
+        'baslik': baslik,
+        'icerik': icerik,
+        'tarihEtiketi': tarihEtiketi,
+        'onemli': onemli,
+      };
+
+  factory Duyuru.fromJson(Map<String, dynamic> m) => Duyuru(
+        baslik: m['baslik'] as String,
+        icerik: m['icerik'] as String,
+        tarihEtiketi: m['tarihEtiketi'] as String,
+        onemli: (m['onemli'] as bool?) ?? false,
+      );
 }
 
 /// Rota önerisinin tek bir adımı.
@@ -209,12 +223,29 @@ class RotaOnerisi {
   int get toplamSureDakika =>
       adimlar.fold(0, (t, a) => t + a.sureDakika) + (aktarmali ? 5 : 0);
 
-  double toplamUcret({bool ogrenci = false, bool ucretsiz = false}) {
+  double toplamUcret({
+    bool ogrenci = false,
+    bool ucretsiz = false,
+    double? tamUcret,
+    double? ogrenciUcret,
+    double? tamAktarmaUcret,
+    double? ogrenciAktarmaUcret,
+  }) {
     if (ucretsiz) return 0.0;
-    return adimlar.fold(
-      0.0,
-      (t, a) => t + (ogrenci ? a.hat.ogrenciUcret : a.hat.tamUcret),
-    );
+    var toplam = 0.0;
+    for (var i = 0; i < adimlar.length; i++) {
+      final a = adimlar[i];
+      if (i == 0) {
+        toplam += ogrenci
+            ? (ogrenciUcret ?? a.hat.ogrenciUcret)
+            : (tamUcret ?? a.hat.tamUcret);
+      } else {
+        toplam += ogrenci
+            ? (ogrenciAktarmaUcret ?? 12.5)
+            : (tamAktarmaUcret ?? 15.0);
+      }
+    }
+    return toplam;
   }
 }
 
@@ -643,7 +674,7 @@ extension YolcuTipiAciklama on YolcuTipi {
   bool get ucretsizMi => this == YolcuTipi.altmisBesUstu;
 }
 
-enum OturumDurumu { cikisYapildi, misafir, kayitli }
+enum OturumDurumu { cikisYapildi, misafir, kayitli, yonetici }
 
 /// Yerel demo hesap kaydı (ileride Firebase Auth ile doğrudan eşleşecek yapı).
 class YerelHesap {
@@ -756,4 +787,117 @@ class CanliSeferAraci {
     required this.doluluk,
     this.simulasyonMu = false,
   });
+}
+
+// -----------------------------------------------------------------------------
+// ÇEVRİMDIŞI KUYRUK VE BELEDİYE YÖNETİCİ PANELİ MODELLERİ (B2 & B1)
+// -----------------------------------------------------------------------------
+
+/// İnternet bağlantısı yokken kuyruğa alınan bekleyen işlem kaydı.
+class BekleyenIslem {
+  final String id;
+  final String tur; // 'qrBinis' veya 'geriBildirim'
+  final String baslik;
+  final String detay;
+  final DateTime tarih;
+  final double? tutar;
+
+  const BekleyenIslem({
+    required this.id,
+    required this.tur,
+    required this.baslik,
+    required this.detay,
+    required this.tarih,
+    this.tutar,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'tur': tur,
+        'baslik': baslik,
+        'detay': detay,
+        'tarih': tarih.toIso8601String(),
+        'tutar': tutar,
+      };
+
+  factory BekleyenIslem.fromJson(Map<String, dynamic> m) => BekleyenIslem(
+        id: m['id'] as String,
+        tur: m['tur'] as String,
+        baslik: m['baslik'] as String,
+        detay: m['detay'] as String,
+        tarih: DateTime.parse(m['tarih'] as String),
+        tutar: (m['tutar'] as num?)?.toDouble(),
+      );
+}
+
+enum BasvuruDurumu { beklemede, onaylandi, reddedildi }
+
+extension BasvuruDurumuAciklama on BasvuruDurumu {
+  String get etiket => switch (this) {
+        BasvuruDurumu.beklemede => 'Bekliyor',
+        BasvuruDurumu.onaylandi => 'Onaylandı',
+        BasvuruDurumu.reddedildi => 'Reddedildi',
+      };
+}
+
+/// Belediye yönetici panelinde onaylanan/reddedilen öğrenci & 65+ başvurusu.
+class VizeBasvurusu {
+  final String id;
+  final String kullaniciUid;
+  final String kullaniciAdi;
+  final String eposta;
+  final YolcuTipi yolcuTipi;
+  final String belgeBilgisi;
+  final BasvuruDurumu durum;
+  final DateTime basvuruTarihi;
+
+  const VizeBasvurusu({
+    required this.id,
+    required this.kullaniciUid,
+    required this.kullaniciAdi,
+    required this.eposta,
+    required this.yolcuTipi,
+    required this.belgeBilgisi,
+    required this.durum,
+    required this.basvuruTarihi,
+  });
+
+  VizeBasvurusu kopyala({BasvuruDurumu? durum}) => VizeBasvurusu(
+        id: id,
+        kullaniciUid: kullaniciUid,
+        kullaniciAdi: kullaniciAdi,
+        eposta: eposta,
+        yolcuTipi: yolcuTipi,
+        belgeBilgisi: belgeBilgisi,
+        durum: durum ?? this.durum,
+        basvuruTarihi: basvuruTarihi,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'kullaniciUid': kullaniciUid,
+        'kullaniciAdi': kullaniciAdi,
+        'eposta': eposta,
+        'yolcuTipi': yolcuTipi.name,
+        'belgeBilgisi': belgeBilgisi,
+        'durum': durum.name,
+        'basvuruTarihi': basvuruTarihi.toIso8601String(),
+      };
+
+  factory VizeBasvurusu.fromJson(Map<String, dynamic> m) => VizeBasvurusu(
+        id: m['id'] as String,
+        kullaniciUid: m['kullaniciUid'] as String,
+        kullaniciAdi: m['kullaniciAdi'] as String,
+        eposta: m['eposta'] as String,
+        yolcuTipi: YolcuTipi.values.firstWhere(
+          (t) => t.name == m['yolcuTipi'],
+          orElse: () => YolcuTipi.ogrenci,
+        ),
+        belgeBilgisi: m['belgeBilgisi'] as String,
+        durum: BasvuruDurumu.values.firstWhere(
+          (d) => d.name == m['durum'],
+          orElse: () => BasvuruDurumu.beklemede,
+        ),
+        basvuruTarihi: DateTime.parse(m['basvuruTarihi'] as String),
+      );
 }

@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/ornek_veri.dart';
 import '../models/models.dart';
 import 'bildirim_servisi.dart';
+import 'baglanti_servisi.dart';
 import 'hava_servisi.dart';
 import 'hesap_servisi.dart';
 
@@ -16,16 +17,23 @@ part 'provider/hesap_yonetimi.dart';
 part 'provider/cuzdan_yonetimi.dart';
 part 'provider/sefer_rota_yonetimi.dart';
 part 'provider/sehirler_arasi_yonetimi.dart';
+part 'provider/cevrimdisi_yonetimi.dart';
+part 'provider/yonetici_yonetimi.dart';
 
 /// 29 Gümüş Kart uygulamasının merkezi durum yöneticisi.
 ///
 /// Sorumluluklar `lib/services/provider/` altındaki modüllere ayrılmıştır:
 /// - `hesap_yonetimi.dart` (kimlik doğrulama, misafir, 4 haneli PIN, 65+ modu)
-/// - `cuzdan_yonetimi.dart` (çoklu kart, bakiye yükleme, QR biniş, transfer)
+/// - `cuzdan_yonetimi.dart` (çoklu kart, bakiye yükleme, QR biniş, aktarma, transfer)
 /// - `sefer_rota_yonetimi.dart` (alarmlar, favoriler, tarifeler, rota & canlı araç)
 /// - `sehirler_arasi_yonetimi.dart` (Trabzon & Bayburt minibüs biletleme)
+/// - `cevrimdisi_yonetimi.dart` (çevrimdışı mod & bekleyen işlem kuyruğu)
+/// - `yonetici_yonetimi.dart` (belediye paneli: duyuru, tarife, vize onay)
 class UlasimProvider extends ChangeNotifier {
   static const Distance _mesafe = Distance();
+  static const int maxCevrimdisiBinis = 3;
+  static const String adminEposta = 'admin@gumushane.bel.tr';
+  static const String adminSifre = 'admin29';
 
   static DateTime _saatToDateTime(String saat, DateTime gun) {
     final p = saat.split(':');
@@ -43,11 +51,65 @@ class UlasimProvider extends ChangeNotifier {
 
   final List<Durak> duraklar = ornekDuraklar;
   final List<Hat> hatlar = ornekHatlar;
-  final List<Duyuru> duyurular = ornekDuyurular;
+  final List<Duyuru> _duyurular = List.of(ornekDuyurular);
   final List<DolumNoktasi> dolumNoktalari = ornekDolumNoktalari;
   final List<OzelMahalleServisi> mahalleServisleri = ozelMahalleServisleri;
   final List<SehirlerArasiHat> sehirlerArasiHatlar = ornekSehirlerArasiHatlar;
   final List<SehirlerArasiBilet> _biletler = [];
+
+  List<Duyuru> get duyurular => List.unmodifiable(_duyurular);
+
+  // Dinamik şehir içi tarifeler (B3 aktarma + B1 yönetici panelinden güncellenebilir)
+  double _tamUcret = 30.0;
+  double _ogrenciUcret = 25.0;
+  double _kisaMesafeUcret = 20.0;
+  double _tamAktarmaUcret = 15.0;
+  double _ogrenciAktarmaUcret = 12.50;
+
+  // 60 dk aktarma hakkı takibi (hesap bazlı kalıcı)
+  DateTime? _sonBinisZamani;
+  String? _sonBinisHatId;
+  String? _sonBinisKartId;
+  String? _sonBinisHataMesaji;
+
+  // Çevrimdışı mod ve bekleyen işlemler kuyruğu (B2)
+  bool _gercekCevrimdisi = false;
+  bool _cevrimdisiSimulasyon = false;
+  final List<BekleyenIslem> _bekleyenIslemler = [];
+
+  // Belediye yönetici paneli başvuruları (B1)
+  final List<VizeBasvurusu> _vizeBasvurulari = [
+    VizeBasvurusu(
+      id: 'vz_1',
+      kullaniciUid: YerelHesapServisi.demoUid,
+      kullaniciAdi: 'Elif Yılmaz',
+      eposta: YerelHesapServisi.demoEposta,
+      yolcuTipi: YolcuTipi.ogrenci,
+      belgeBilgisi: 'Gümüşhane Üni. 2026-2027 Öğrenci Belgesi (PDF)',
+      durum: BasvuruDurumu.beklemede,
+      basvuruTarihi: DateTime(2026, 12, 18, 14, 20),
+    ),
+    VizeBasvurusu(
+      id: 'vz_2',
+      kullaniciUid: 'usr_demo_65',
+      kullaniciAdi: 'Mehmet Demir',
+      eposta: 'mehmet.demir@ornek.com',
+      yolcuTipi: YolcuTipi.altmisBesUstu,
+      belgeBilgisi: 'e-Devlet Kimlik Yaş Doğrulaması (67 yaş)',
+      durum: BasvuruDurumu.beklemede,
+      basvuruTarihi: DateTime(2026, 12, 19, 10, 05),
+    ),
+    VizeBasvurusu(
+      id: 'vz_3',
+      kullaniciUid: 'usr_demo_ogr2',
+      kullaniciAdi: 'Zeynep Kaya',
+      eposta: 'zeynep.kaya@gumushane.edu.tr',
+      yolcuTipi: YolcuTipi.ogrenci,
+      belgeBilgisi: 'Sağlık Bilimleri Fak. Aktif Öğrenci Belgesi',
+      durum: BasvuruDurumu.onaylandi,
+      basvuruTarihi: DateTime(2026, 12, 15, 09, 40),
+    ),
+  ];
 
   GumusHavaDurumu? _havaDurumu;
   bool _havaYukleniyor = false;
@@ -60,7 +122,15 @@ class UlasimProvider extends ChangeNotifier {
     _havaYukleniyor = true;
     notifyListeners();
     try {
-      _havaDurumu = await HavaServisi.gumushaneHavaGetir();
+      final sonuc = await HavaServisi.gumushaneHavaGetir(
+        cevrimdisiZorla: _cevrimdisiSimulasyon,
+      );
+      _havaDurumu = sonuc;
+      if (!_cevrimdisiSimulasyon) {
+        _gercekCevrimdisi = !sonuc.canliVeri && sonuc.olcumZamani == null
+            ? _gercekCevrimdisi
+            : !sonuc.canliVeri;
+      }
     } finally {
       _havaYukleniyor = false;
       notifyListeners();
@@ -173,7 +243,37 @@ class UlasimProvider extends ChangeNotifier {
   bool get sadeModAktif => _sadeModAktif;
   bool get misafirMi => _oturumDurumu == OturumDurumu.misafir;
   bool get kayitliMi => _oturumDurumu == OturumDurumu.kayitli;
+  bool get yoneticiMi => _oturumDurumu == OturumDurumu.yonetici;
   bool get oturumAcikMi => _oturumDurumu != OturumDurumu.cikisYapildi;
+
+  double get tamUcret => _tamUcret;
+  double get ogrenciUcret => _ogrenciUcret;
+  double get kisaMesafeUcret => _kisaMesafeUcret;
+  double get tamAktarmaUcret => _tamAktarmaUcret;
+  double get ogrenciAktarmaUcret => _ogrenciAktarmaUcret;
+
+  bool get cevrimdisiMi => _gercekCevrimdisi || _cevrimdisiSimulasyon;
+  bool get cevrimdisiSimulasyon => _cevrimdisiSimulasyon;
+  List<BekleyenIslem> get bekleyenIslemler =>
+      List.unmodifiable(_bekleyenIslemler);
+  int get bekleyenCevrimdisiBinisSayisi =>
+      _bekleyenIslemler.where((i) => i.tur == 'qrBinis').length;
+  int get kalanCevrimdisiBinisHakki =>
+      (maxCevrimdisiBinis - bekleyenCevrimdisiBinisSayisi)
+          .clamp(0, maxCevrimdisiBinis);
+
+  List<VizeBasvurusu> get vizeBasvurulari =>
+      List.unmodifiable(_vizeBasvurulari);
+  int get bekleyenBasvuruSayisi => _vizeBasvurulari
+      .where((b) => b.durum == BasvuruDurumu.beklemede)
+      .length;
+
+  /// Son QR biniş denemesinde oluşan özel hata mesajını bir kez döndürür.
+  String? sonBinisHataMesajiTuket() {
+    final m = _sonBinisHataMesaji;
+    _sonBinisHataMesaji = null;
+    return m;
+  }
   bool get transferPinAktif =>
       _transferPinHash != null && _transferPinHash!.isNotEmpty;
   List<YerelHesap> get hesaplar => List.unmodifiable(_hesaplar);
@@ -191,7 +291,7 @@ class UlasimProvider extends ChangeNotifier {
   bool get ogrenciKarti => aktifKartOrNull?.ogrenciMi ?? true;
   double get tekBinisUcreti {
     if (aktifKartOrNull?.ucretsizMi ?? false) return 0.0;
-    return ogrenciKarti ? 25.0 : 30.0;
+    return ogrenciKarti ? _ogrenciUcret : _tamUcret;
   }
 
   bool get dusukBakiyeMi =>
@@ -345,6 +445,12 @@ class UlasimProvider extends ChangeNotifier {
         ),
       );
     }
+
+    final sonBinisStr = prefs.getString(_k('sonBinisZamani'));
+    _sonBinisZamani =
+        sonBinisStr != null ? DateTime.tryParse(sonBinisStr) : null;
+    _sonBinisHatId = prefs.getString(_k('sonBinisHatId'));
+    _sonBinisKartId = prefs.getString(_k('sonBinisKartId'));
   }
 
   Future<void> yukle() async {
@@ -362,6 +468,47 @@ class UlasimProvider extends ChangeNotifier {
     }
     _favoriHatlar.addAll(prefs.getStringList('favoriHatlar') ?? []);
     _bildirimlerAcik = prefs.getBool('bildirimlerAcik') ?? true;
+    _tamUcret = prefs.getDouble('tarifeTam') ?? 30.0;
+    _ogrenciUcret = prefs.getDouble('tarifeOgrenci') ?? 25.0;
+    _kisaMesafeUcret = prefs.getDouble('tarifeKisaMesafe') ?? 20.0;
+    _tamAktarmaUcret = prefs.getDouble('tarifeTamAktarma') ?? 15.0;
+    _ogrenciAktarmaUcret = prefs.getDouble('tarifeOgrenciAktarma') ?? 12.50;
+    _cevrimdisiSimulasyon = prefs.getBool('cevrimdisiSimulasyon') ?? false;
+
+    final ozelDuyuruJson = prefs.getStringList('ozelDuyurular');
+    if (ozelDuyuruJson != null) {
+      _duyurular
+        ..clear()
+        ..addAll(
+          ozelDuyuruJson.map(
+            (s) => Duyuru.fromJson(jsonDecode(s) as Map<String, dynamic>),
+          ),
+        );
+    }
+
+    final basvuruJson = prefs.getStringList('vizeBasvurulari');
+    if (basvuruJson != null) {
+      _vizeBasvurulari
+        ..clear()
+        ..addAll(
+          basvuruJson.map(
+            (s) =>
+                VizeBasvurusu.fromJson(jsonDecode(s) as Map<String, dynamic>),
+          ),
+        );
+    }
+
+    final bekleyenJson = prefs.getStringList('bekleyenIslemler');
+    if (bekleyenJson != null) {
+      _bekleyenIslemler
+        ..clear()
+        ..addAll(
+          bekleyenJson.map(
+            (s) =>
+                BekleyenIslem.fromJson(jsonDecode(s) as Map<String, dynamic>),
+          ),
+        );
+    }
 
     final kayitliTema = prefs.getString('temaModu');
     if (kayitliTema != null) {
@@ -393,6 +540,15 @@ class UlasimProvider extends ChangeNotifier {
     if (_oturumDurumu == OturumDurumu.misafir) {
       _aktifHesapUid = null;
       _kullaniciAdi = 'Misafir';
+      _sadeModAktif = false;
+      notifyListeners();
+      return;
+    }
+
+    if (_oturumDurumu == OturumDurumu.yonetici) {
+      _aktifHesapUid = null;
+      _kullaniciAdi = 'Belediye Yöneticisi';
+      _kullaniciEposta = adminEposta;
       _sadeModAktif = false;
       notifyListeners();
       return;
@@ -443,6 +599,24 @@ class UlasimProvider extends ChangeNotifier {
     await prefs.setStringList('favoriDuraklar', _favoriDuraklar.toList());
     await prefs.setBool('bildirimlerAcik', _bildirimlerAcik);
     await prefs.setString('temaModu', _temaModu.name);
+    await prefs.setDouble('tarifeTam', _tamUcret);
+    await prefs.setDouble('tarifeOgrenci', _ogrenciUcret);
+    await prefs.setDouble('tarifeKisaMesafe', _kisaMesafeUcret);
+    await prefs.setDouble('tarifeTamAktarma', _tamAktarmaUcret);
+    await prefs.setDouble('tarifeOgrenciAktarma', _ogrenciAktarmaUcret);
+    await prefs.setBool('cevrimdisiSimulasyon', _cevrimdisiSimulasyon);
+    await prefs.setStringList(
+      'ozelDuyurular',
+      _duyurular.map((d) => jsonEncode(d.toJson())).toList(),
+    );
+    await prefs.setStringList(
+      'vizeBasvurulari',
+      _vizeBasvurulari.map((b) => jsonEncode(b.toJson())).toList(),
+    );
+    await prefs.setStringList(
+      'bekleyenIslemler',
+      _bekleyenIslemler.map((b) => jsonEncode(b.toJson())).toList(),
+    );
     await prefs.setString('aktifOturumDurumu', _oturumDurumu.name);
     if (_aktifHesapUid != null) {
       await prefs.setString('aktifHesapUid', _aktifHesapUid!);
@@ -496,6 +670,24 @@ class UlasimProvider extends ChangeNotifier {
       _k('sehirlerArasiBiletler'),
       _biletler.map((b) => jsonEncode(b.toJson())).toList(),
     );
+    if (_sonBinisZamani != null) {
+      await prefs.setString(
+        _k('sonBinisZamani'),
+        _sonBinisZamani!.toIso8601String(),
+      );
+    } else {
+      await prefs.remove(_k('sonBinisZamani'));
+    }
+    if (_sonBinisHatId != null) {
+      await prefs.setString(_k('sonBinisHatId'), _sonBinisHatId!);
+    } else {
+      await prefs.remove(_k('sonBinisHatId'));
+    }
+    if (_sonBinisKartId != null) {
+      await prefs.setString(_k('sonBinisKartId'), _sonBinisKartId!);
+    } else {
+      await prefs.remove(_k('sonBinisKartId'));
+    }
   }
 
   // ---------------------------------------------------------------------------

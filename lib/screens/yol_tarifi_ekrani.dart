@@ -449,6 +449,10 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                   final ucret = rota.toplamUcret(
                     ogrenci: provider.ogrenciKarti,
                     ucretsiz: ucretsizKart,
+                    tamUcret: provider.tamUcret,
+                    ogrenciUcret: provider.ogrenciUcret,
+                    tamAktarmaUcret: provider.tamAktarmaUcret,
+                    ogrenciAktarmaUcret: provider.ogrenciAktarmaUcret,
                   );
                   final sonrakiKalkis =
                       provider.adimIcinSonrakiKalkis(rota.adimlar.first);
@@ -622,7 +626,7 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                                 Text(
                                   ucretsizKart
                                       ? 'Gümüş Kart: ₺0,00 (Ücretsiz)'
-                                      : 'Gümüş Kart: ${tlFormatla(ucret)}',
+                                      : 'Gümüş Kart: ${tlFormatla(ucret)}${rota.aktarmali ? ' (Aktarma indirimli)' : ''}',
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,

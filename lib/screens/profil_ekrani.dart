@@ -1123,6 +1123,87 @@ class ProfilEkrani extends StatelessWidget {
                             ),
                           ),
                         ),
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          activeTrackColor: GumusTema.turuncu,
+                          secondary: const Icon(
+                            Icons.wifi_off_rounded,
+                            color: GumusTema.turuncu,
+                          ),
+                          value: provider.cevrimdisiSimulasyon,
+                          onChanged: (v) async {
+                            final senkron =
+                                await provider.cevrimdisiSimulasyonDegistir(v);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                behavior: SnackBarBehavior.floating,
+                                content: Text(
+                                  v
+                                      ? 'Çevrimdışı test modu açıldı.'
+                                      : (senkron > 0
+                                          ? 'Çevrimiçi olundu · $senkron bekleyen işlem senkronize edildi.'
+                                          : 'Çevrimiçi moda dönüldü.'),
+                                ),
+                              ),
+                            );
+                          },
+                          title: Text(
+                            'Çevrimdışı Modu Test Et',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: GumusTema.metinAnaRengi(context),
+                            ),
+                          ),
+                          subtitle: Text(
+                            'İnternet yokken QR biniş ve önbellek davranışını dene',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: GumusTema.metinIkincilRengi(context),
+                            ),
+                          ),
+                        ),
+                        if (provider.bekleyenIslemler.isNotEmpty)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(
+                              Icons.sync_rounded,
+                              color: GumusTema.basari,
+                            ),
+                            title: Text(
+                              'Bekleyen İşlemler (${provider.bekleyenIslemler.length})',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: GumusTema.metinAnaRengi(context),
+                              ),
+                            ),
+                            subtitle: Text(
+                              provider.cevrimdisiMi
+                                  ? 'İnternet gelince otomatik gönderilecek'
+                                  : 'Dokunarak şimdi senkronize et',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: GumusTema.metinIkincilRengi(context),
+                              ),
+                            ),
+                            trailing: Icon(
+                              Icons.chevron_right_rounded,
+                              color: GumusTema.metinIkincilRengi(context),
+                            ),
+                            onTap: provider.cevrimdisiMi
+                                ? null
+                                : () {
+                                    final adet =
+                                        provider.bekleyenIslemleriSenkronizeEt();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          '$adet bekleyen işlem senkronize edildi.',
+                                        ),
+                                      ),
+                                    );
+                                  },
+                          ),
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(
