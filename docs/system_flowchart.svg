@@ -11,12 +11,12 @@
       .badge-text { font-size: 12px; font-weight: 700; fill: #FDBA74; }
       .box-title { font-size: 14.5px; font-weight: 700; fill: #FFFFFF; }
       .box-sub { font-size: 11.5px; font-weight: 500; fill: #FFE7D6; }
-      .dark-title { font-size: 14px; font-weight: 700; fill: #F5F5F5; }
-      .dark-sub { font-size: 11.5px; font-weight: 500; fill: #D4D4D4; }
+      .dark-title { font-size: 13.5px; font-weight: 700; fill: #F5F5F5; }
+      .dark-sub { font-size: 11px; font-weight: 500; fill: #D4D4D4; }
       .hub-title { font-size: 17px; font-weight: 800; fill: #FFFFFF; }
-      .pill-text { font-size: 12px; font-weight: 600; fill: #FDBA74; }
+      .pill-text { font-size: 11.5px; font-weight: 600; fill: #FDBA74; }
       .cyl-title { font-size: 14px; font-weight: 800; fill: #FFFFFF; }
-      .cyl-sub { font-size: 11.5px; font-weight: 500; fill: #FFE7D6; }
+      .cyl-sub { font-size: 11.2px; font-weight: 500; fill: #FFE7D6; }
       .branch-label { font-size: 11.5px; font-weight: 700; fill: #FDBA74; }
       .legend-text { font-size: 12.5px; font-weight: 600; fill: #E5E5E5; text-anchor: start; }
       .line-w { stroke: #E5E5E5; stroke-width: 1.7; fill: none; }
@@ -43,11 +43,11 @@
 
   <!-- Header -->
   <text x="92" y="78" class="title">Gümüş Kart — Complete System Flowchart</text>
-  <text x="92" y="108" class="subtitle">End-to-end architecture &amp; user journey across Auth, Routes, Live Tracking, Wallet, QR Boarding, Intercity Ticketing &amp; Local Persistence (Flutter v2.0.0)</text>
+  <text x="92" y="108" class="subtitle">End-to-end architecture across Auth, Admin Panel, Offline Mode, 60-Min Transfers, Live Tracking, Wallet &amp; Intercity Ticketing (Flutter v2.0.0)</text>
 
   <!-- Version Pill (Top Right) -->
-  <rect x="2082" y="64" width="224" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.4"/>
-  <text x="2194" y="82" class="badge-text">17 Screens · 6 Services · Dark Mode</text>
+  <rect x="1972" y="64" width="334" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.4"/>
+  <text x="2139" y="82" class="badge-text">18 Screens · 6 Provider Modules · 44 Tests</text>
 
   <!-- ==================== TOP ENTRY & AUTH SPINE ==================== -->
   <!-- Start Pill -->
@@ -56,39 +56,47 @@
   <line x1="1200" y1="172" x2="1200" y2="198" class="line-w" marker-end="url(#arr-w)"/>
 
   <!-- Splash Screen -->
-  <rect x="1030" y="200" width="340" height="52" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.6"/>
+  <rect x="1015" y="200" width="370" height="52" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.6"/>
   <text x="1200" y="218" class="box-title">Splash Screen</text>
-  <text x="1200" y="237" class="box-sub">acilis_ekrani.dart · Load Theme &amp; Local State</text>
+  <text x="1200" y="237" class="box-sub">acilis_ekrani.dart · Restore Session, Tariffs &amp; Cache</text>
   <line x1="1200" y1="252" x2="1200" y2="278" class="line-w" marker-end="url(#arr-w)"/>
 
   <!-- Auth / Onboarding -->
-  <rect x="975" y="280" width="450" height="58" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.6"/>
+  <rect x="955" y="280" width="490" height="58" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.6"/>
   <text x="1200" y="300" class="box-title">Authentication &amp; Onboarding</text>
-  <text x="1200" y="320" class="box-sub">giris_ekrani.dart · Sign In · Register · Demo Account · Guest Mode</text>
+  <text x="1200" y="320" class="box-sub">giris_ekrani.dart · Sign In · Register · Demo · Guest · Admin</text>
 
   <!-- Right Side Security Note -->
-  <line x1="1425" y1="309" x2="1596" y2="309" class="line-dash" marker-end="url(#arr-o)"/>
-  <rect x="1600" y="274" width="540" height="70" rx="12" fill="#1B1B1E" stroke="#525252" stroke-width="1.5"/>
-  <text x="1870" y="299" class="dark-title">Security &amp; Account Rules (hesap_servisi.dart)</text>
-  <text x="1870" y="321" class="dark-sub">KVKK Consent · Salted Password Hash · 4-Digit Transfer PIN · Manual Card Linking</text>
+  <line x1="1445" y1="309" x2="1604" y2="309" class="line-dash" marker-end="url(#arr-o)"/>
+  <rect x="1608" y="274" width="600" height="68" rx="12" fill="#1B1B1E" stroke="#525252" stroke-width="1.5"/>
+  <text x="1908" y="298" class="dark-title">Security &amp; Account Rules (hesap_servisi.dart)</text>
+  <text x="1908" y="319" class="dark-sub">KVKK Consent · Salted Hash · 4-Digit Transfer PIN · Manual Card Link · Role Guard</text>
 
   <!-- Arrow down to Decision -->
   <line x1="1200" y1="338" x2="1200" y2="362" class="line-w" marker-end="url(#arr-w)"/>
 
-  <!-- Decision Diamond: Account Type? -->
+  <!-- Decision Diamond: Role / Mode? -->
   <polygon points="1200,364 1345,404 1200,444 1055,404" fill="#2B170B" stroke="#FB923C" stroke-width="1.8"/>
-  <text x="1200" y="396" class="dark-title" font-size="13">Account Type?</text>
-  <text x="1200" y="415" class="branch-label" font-size="11">65+ vs Standard/Guest</text>
+  <text x="1200" y="396" class="dark-title" font-size="13">Role / Mode?</text>
+  <text x="1200" y="415" class="branch-label" font-size="10.8">65+ · User · Admin</text>
 
   <!-- Left Branch: 65+ Accessible Senior Mode -->
-  <line x1="1055" y1="404" x2="660" y2="404" class="line-o" marker-end="url(#arr-o)"/>
-  <rect x="815" y="391" width="126" height="24" rx="12" fill="#0D0D0D"/>
-  <text x="878" y="403" class="branch-label">65+ Senior Mode</text>
-  <rect x="220" y="368" width="436" height="72" rx="12" fill="#1B1B1E" stroke="#FB923C" stroke-width="1.7"/>
-  <text x="438" y="392" class="dark-title">Accessible Senior Dashboard (sade_ana_ekrani.dart)</text>
-  <text x="438" y="414" class="dark-sub">3 Simple Tabs · Large Fonts · High Contrast · Free ₺0.00 QR Boarding</text>
-  <!-- Connector from Senior Dashboard down to feature bus -->
-  <path d="M 438 440 L 438 534" class="line-dash"/>
+  <line x1="1055" y1="404" x2="650" y2="404" class="line-o" marker-end="url(#arr-o)"/>
+  <rect x="786" y="391" width="128" height="24" rx="12" fill="#0D0D0D"/>
+  <text x="850" y="403" class="branch-label">65+ Senior Mode</text>
+  <rect x="196" y="368" width="450" height="72" rx="12" fill="#1B1B1E" stroke="#FB923C" stroke-width="1.7"/>
+  <text x="421" y="392" class="dark-title">Accessible Senior Dashboard (sade_ana_ekrani.dart)</text>
+  <text x="421" y="414" class="dark-sub">3 Tabs · Large Fonts · Free ₺0.00 QR · Offline Banner</text>
+  <path d="M 421 440 L 421 534" class="line-dash"/>
+
+  <!-- Right Branch: Municipal Admin Panel -->
+  <line x1="1345" y1="404" x2="1604" y2="404" class="line-o" marker-end="url(#arr-o)"/>
+  <rect x="1414" y="391" width="134" height="24" rx="12" fill="#0D0D0D"/>
+  <text x="1481" y="403" class="branch-label">Admin Login</text>
+  <rect x="1608" y="368" width="600" height="72" rx="12" fill="#2B170B" stroke="#FB923C" stroke-width="1.8"/>
+  <text x="1908" y="392" class="dark-title">Municipal Admin Panel (yonetici_ekrani.dart)</text>
+  <text x="1908" y="414" class="dark-sub">KPI Summary · Visa Approvals · News/Ice Broadcast · Live City Tariffs</text>
+  <path d="M 1908 440 L 1908 534" class="line-dash"/>
 
   <!-- Down Branch: Standard / Student / Guest -> Main Home Hub -->
   <line x1="1200" y1="444" x2="1200" y2="470" class="line-w" marker-end="url(#arr-w)"/>
@@ -96,8 +104,8 @@
   <text x="1299" y="457" class="branch-label">Student · Full · Guest</text>
 
   <!-- Main Home Hub -->
-  <rect x="780" y="472" width="840" height="44" rx="10" fill="#C2410C" stroke="#FFFFFF" stroke-width="1.8"/>
-  <text x="1200" y="494" class="box-title">Main Shell (ana_ekran.dart) — 5-Tab Navigation: Home · Routes · Directions · Wallet · Profile</text>
+  <rect x="760" y="472" width="880" height="44" rx="10" fill="#C2410C" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="1200" y="494" class="box-title">Main Shell (ana_ekran.dart) — 5 Tabs: Home · Routes · Directions · Wallet · Profile  +  Offline &amp; Transfer Strips</text>
 
   <!-- ==================== HORIZONTAL DISTRIBUTION BUS ==================== -->
   <line x1="1200" y1="516" x2="1200" y2="534" class="line-w"/>
@@ -131,8 +139,8 @@
 
   <!-- COL 2: Live Map & Tracking (cx=560) -->
   <rect x="424" y="560" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="560" y="584" class="box-title">Live Vehicle Tracking</text>
-  <text x="560" y="606" class="box-sub">canli_takip_ekrani.dart · Real-time Map</text>
+  <text x="560" y="584" class="box-title">Schedule-Synced Tracking</text>
+  <text x="560" y="606" class="box-sub">canli_takip_ekrani.dart · Real Clock</text>
   <line x1="560" y1="632" x2="560" y2="660" class="line-w" marker-end="url(#arr-w)"/>
 
   <rect x="424" y="662" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
@@ -141,24 +149,24 @@
   <line x1="560" y1="734" x2="560" y2="762" class="line-w" marker-end="url(#arr-w)"/>
 
   <rect x="424" y="764" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="560" y="788" class="box-title">Vehicle Detail Sheet</text>
-  <text x="560" y="810" class="box-sub">ETA · Load · Walk · Alarm · Share</text>
+  <text x="560" y="788" class="box-title">Vehicle Detail &amp; Preview</text>
+  <text x="560" y="810" class="box-sub">ETA · Maps Fallback · Sim Preview</text>
   <line x1="560" y1="836" x2="560" y2="886" class="line-w" marker-end="url(#arr-w)"/>
 
   <!-- COL 3: Route Planner & Weather (cx=880) -->
   <rect x="744" y="560" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="880" y="584" class="box-title">Directions &amp; Trip Plan</text>
-  <text x="880" y="606" class="box-sub">yol_tarifi_ekrani.dart · A → B Route</text>
+  <text x="880" y="584" class="box-title">Directions &amp; Transfers</text>
+  <text x="880" y="606" class="box-sub">yol_tarifi_ekrani · Deduplicated</text>
   <line x1="880" y1="632" x2="880" y2="660" class="line-w" marker-end="url(#arr-w)"/>
 
   <rect x="744" y="662" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
   <text x="880" y="686" class="box-title">GPS &amp; Nearest Stop</text>
-  <text x="880" y="708" class="box-sub">konum_servisi.dart · Live Distance</text>
+  <text x="880" y="708" class="box-sub">Walk Time · Next Departure · Free 65+</text>
   <line x1="880" y1="734" x2="880" y2="762" class="line-w" marker-end="url(#arr-w)"/>
 
   <rect x="744" y="764" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="880" y="788" class="box-title">Weather &amp; Ice Warning</text>
-  <text x="880" y="810" class="box-sub">hava_servisi.dart · Open-Meteo API</text>
+  <text x="880" y="788" class="box-title">Cached Weather &amp; Ice</text>
+  <text x="880" y="810" class="box-sub">hava_servisi.dart · Offline Cache</text>
   <line x1="880" y1="836" x2="880" y2="886" class="line-w" marker-end="url(#arr-w)"/>
 
   <!-- COL 4: Digital Wallet & Payments (cx=1200) -->
@@ -174,23 +182,23 @@
 
   <rect x="1064" y="764" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
   <text x="1200" y="788" class="box-title">Online Top-Up &amp; 3DS</text>
-  <text x="1200" y="810" class="box-sub">odeme_ekrani.dart · TROY/VISA/MC</text>
+  <text x="1200" y="810" class="box-sub">odeme_ekrani · Offline Guard</text>
   <line x1="1200" y1="836" x2="1200" y2="886" class="line-w" marker-end="url(#arr-w)"/>
 
-  <!-- COL 5: QR Boarding & Notifications (cx=1520) -->
+  <!-- COL 5: QR Boarding, Transfers & Offline Queue (cx=1520) -->
   <rect x="1384" y="560" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="1520" y="584" class="box-title">60s Dynamic QR Pass</text>
+  <text x="1520" y="584" class="box-title">60s Dynamic QR &amp; Transfers</text>
   <text x="1520" y="606" class="box-sub">qr_binis_sheet.dart · Virtual Card</text>
   <line x1="1520" y1="632" x2="1520" y2="660" class="line-w" marker-end="url(#arr-w)"/>
 
   <rect x="1384" y="662" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="1520" y="686" class="box-title">Fare &amp; Balance Check</text>
-  <text x="1520" y="708" class="box-sub">Full ₺30 · Student ₺25 · Short ₺20</text>
+  <text x="1520" y="686" class="box-title">50% 60-Min Transfer</text>
+  <text x="1520" y="708" class="box-sub">Full ₺15 · Student ₺12.50 · Live Timer</text>
   <line x1="1520" y1="734" x2="1520" y2="762" class="line-w" marker-end="url(#arr-w)"/>
 
   <rect x="1384" y="764" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="1520" y="788" class="box-title">Local Notifications</text>
-  <text x="1520" y="810" class="box-sub">bildirim_servisi.dart · Low Balance</text>
+  <text x="1520" y="788" class="box-title">Offline Queue &amp; Alerts</text>
+  <text x="1520" y="810" class="box-sub">Max 3 Rides · Auto-Sync · Low Balance</text>
   <line x1="1520" y1="836" x2="1520" y2="886" class="line-w" marker-end="url(#arr-w)"/>
 
   <!-- COL 6: Intercity Ticketing (cx=1840) -->
@@ -206,13 +214,13 @@
 
   <rect x="1704" y="764" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
   <text x="1840" y="788" class="box-title">2+1 Seat &amp; PNR Ticket</text>
-  <text x="1840" y="810" class="box-sub">bilet_al_ekrani.dart · QR &amp; Refund</text>
+  <text x="1840" y="810" class="box-sub">bilet_al_ekrani · Offline QR &amp; Refund</text>
   <line x1="1840" y1="836" x2="1840" y2="886" class="line-w" marker-end="url(#arr-w)"/>
 
   <!-- COL 7: Profile, Alarms & Support (cx=2160) -->
   <rect x="2024" y="560" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
-  <text x="2160" y="584" class="box-title">Profile &amp; Student Visa</text>
-  <text x="2160" y="606" class="box-sub">profil_ekrani.dart · PIN &amp; Dark Mode</text>
+  <text x="2160" y="584" class="box-title">Profile &amp; Offline Toggle</text>
+  <text x="2160" y="606" class="box-sub">profil_ekrani · Visa · PIN · Sync</text>
   <line x1="2160" y1="632" x2="2160" y2="660" class="line-w" marker-end="url(#arr-w)"/>
 
   <rect x="2024" y="662" width="272" height="72" rx="10" fill="#E06820" stroke="#FFFFFF" stroke-width="1.5"/>
@@ -227,26 +235,29 @@
 
   <!-- ==================== STATE MANAGEMENT & SERVICES LAYER ==================== -->
   <rect x="104" y="888" width="2192" height="114" rx="16" fill="#1B1B1E" stroke="#FB923C" stroke-width="1.8"/>
-  <text x="1200" y="920" class="hub-title">State Management &amp; Core Services Layer  (UlasimProvider · ChangeNotifier)</text>
+  <text x="1200" y="920" class="hub-title">Modular State Hub  (UlasimProvider · 6 Part Extensions  +  Core Services)</text>
 
-  <!-- Service Pills -->
-  <rect x="160" y="948" width="286" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
-  <text x="303" y="966" class="pill-text">hesap_servisi.dart · Auth &amp; PIN</text>
+  <!-- 6 Modular Provider Part Pills + Services Pill -->
+  <rect x="134" y="948" width="248" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="258" y="966" class="pill-text">hesap_yonetimi · Auth &amp; PIN</text>
 
-  <rect x="470" y="948" width="310" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
-  <text x="625" y="966" class="pill-text">harita_rota_servisi.dart · Geometry</text>
+  <rect x="398" y="948" width="268" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="532" y="966" class="pill-text">cuzdan_yonetimi · Transfer &amp; QR</text>
 
-  <rect x="804" y="948" width="290" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
-  <text x="949" y="966" class="pill-text">hava_servisi.dart · Weather &amp; Ice</text>
+  <rect x="682" y="948" width="274" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="819" y="966" class="pill-text">sefer_rota_yonetimi · Live Trips</text>
 
-  <rect x="1118" y="948" width="268" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
-  <text x="1252" y="966" class="pill-text">konum_servisi.dart · GPS</text>
+  <rect x="972" y="948" width="268" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="1106" y="966" class="pill-text">sehirler_arasi · Regional</text>
 
-  <rect x="1410" y="948" width="310" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
-  <text x="1565" y="966" class="pill-text">bildirim_servisi.dart · Alerts</text>
+  <rect x="1256" y="948" width="254" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="1383" y="966" class="pill-text">cevrimdisi_yonetimi · Sync</text>
 
-  <rect x="1744" y="948" width="496" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
-  <text x="1992" y="966" class="pill-text">gumus_tema.dart · Light/Dark  |  harita_ortak.dart · Open &amp; Share</text>
+  <rect x="1526" y="948" width="256" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="1654" y="966" class="pill-text">yonetici_yonetimi · Admin</text>
+
+  <rect x="1798" y="948" width="468" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="2032" y="966" class="pill-text">baglanti · hava (cached) · harita_rota · konum · bildirim</text>
 
   <!-- Bidirectional arrows to Data Layer -->
   <line x1="309" y1="1004" x2="309" y2="1082" class="line-w" marker-start="url(#arr-w-rev)" marker-end="url(#arr-w)"/>
@@ -256,31 +267,27 @@
   <line x1="2091" y1="1004" x2="2091" y2="1082" class="line-w" marker-start="url(#arr-w-rev)" marker-end="url(#arr-w)"/>
 
   <!-- ==================== DATA STORES & EXTERNAL APIs (CYLINDERS) ==================== -->
-  <!-- Cylinder 1: Accounts & Security -->
   <g id="cyl-1">
     <path d="M 104 1110 L 104 1206 A 205 22 0 0 0 514 1206 L 514 1110 Z" fill="#C2410C" stroke="#FFFFFF" stroke-width="1.6"/>
     <ellipse cx="309" cy="1110" rx="205" ry="22" fill="#E06820" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="309" y="1162" class="cyl-title">Accounts &amp; Security</text>
-    <text x="309" y="1186" class="cyl-sub">SharedPreferences · Users, Roles, PIN Hash</text>
+    <text x="309" y="1162" class="cyl-title">Accounts, Roles &amp; Visas</text>
+    <text x="309" y="1186" class="cyl-sub">SharedPreferences · Users, Admin, PIN, Visas</text>
   </g>
 
-  <!-- Cylinder 2: Cards & Transactions -->
   <g id="cyl-2">
     <path d="M 549 1110 L 549 1206 A 205 22 0 0 0 959 1206 L 959 1110 Z" fill="#C2410C" stroke="#FFFFFF" stroke-width="1.6"/>
     <ellipse cx="754" cy="1110" rx="205" ry="22" fill="#E06820" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="754" y="1162" class="cyl-title">Cards &amp; Transactions</text>
-    <text x="754" y="1186" class="cyl-sub">SharedPreferences · Balances, Top-Ups, Transfers</text>
+    <text x="754" y="1162" class="cyl-title">Cards, Tariffs &amp; Transfers</text>
+    <text x="754" y="1186" class="cyl-sub">SharedPreferences · Live Fares, 60-Min Window</text>
   </g>
 
-  <!-- Cylinder 3: Transit Data & Alarms -->
   <g id="cyl-3">
     <path d="M 995 1110 L 995 1206 A 205 22 0 0 0 1405 1206 L 1405 1110 Z" fill="#C2410C" stroke="#FFFFFF" stroke-width="1.6"/>
     <ellipse cx="1200" cy="1110" rx="205" ry="22" fill="#E06820" stroke="#FFFFFF" stroke-width="1.6"/>
-    <text x="1200" y="1162" class="cyl-title">Transit Data &amp; Alarms</text>
-    <text x="1200" y="1186" class="cyl-sub">ornek_veri.dart · Lines, Stops, Kiosks, Alarms</text>
+    <text x="1200" y="1162" class="cyl-title">News, Sync Queue &amp; Cache</text>
+    <text x="1200" y="1186" class="cyl-sub">SharedPreferences · Broadcasts, Pending, Weather</text>
   </g>
 
-  <!-- Cylinder 4: Intercity Tickets -->
   <g id="cyl-4">
     <path d="M 1441 1110 L 1441 1206 A 205 22 0 0 0 1851 1206 L 1851 1110 Z" fill="#C2410C" stroke="#FFFFFF" stroke-width="1.6"/>
     <ellipse cx="1646" cy="1110" rx="205" ry="22" fill="#E06820" stroke="#FFFFFF" stroke-width="1.6"/>
@@ -288,7 +295,6 @@
     <text x="1646" y="1186" class="cyl-sub">SharedPreferences · Seats, Bookings, Refunds</text>
   </g>
 
-  <!-- Cylinder 5: External APIs & OS -->
   <g id="cyl-5">
     <path d="M 1886 1110 L 1886 1206 A 205 22 0 0 0 2296 1206 L 2296 1110 Z" fill="#1B1B1E" stroke="#FB923C" stroke-width="1.6"/>
     <ellipse cx="2091" cy="1110" rx="205" ry="22" fill="#2B170B" stroke="#FB923C" stroke-width="1.6"/>
@@ -299,22 +305,21 @@
   <!-- ==================== FOOTER LEGEND & ROADMAP ==================== -->
   <rect x="104" y="1282" width="2192" height="80" rx="14" fill="#161616" stroke="#3F3F46" stroke-width="1.2"/>
 
-  <rect x="150" y="1308" width="44" height="28" rx="6" fill="#E06820" stroke="#FFFFFF" stroke-width="1.3"/>
-  <text x="208" y="1322" class="legend-text">Screen / User Flow</text>
+  <rect x="148" y="1308" width="44" height="28" rx="6" fill="#E06820" stroke="#FFFFFF" stroke-width="1.3"/>
+  <text x="206" y="1322" class="legend-text">Screen / User Flow</text>
 
-  <polygon points="412,1306 436,1322 412,1338 388,1322" fill="#2B170B" stroke="#FB923C" stroke-width="1.3"/>
-  <text x="450" y="1322" class="legend-text">Decision / Branch</text>
+  <polygon points="404,1306 428,1322 404,1338 380,1322" fill="#2B170B" stroke="#FB923C" stroke-width="1.3"/>
+  <text x="442" y="1322" class="legend-text">Role / Mode Branch</text>
 
-  <rect x="640" y="1308" width="44" height="28" rx="6" fill="#1B1B1E" stroke="#FB923C" stroke-width="1.3"/>
-  <text x="698" y="1322" class="legend-text">State / Service Layer</text>
+  <rect x="634" y="1308" width="44" height="28" rx="6" fill="#1B1B1E" stroke="#FB923C" stroke-width="1.3"/>
+  <text x="692" y="1322" class="legend-text">State / Service / Admin</text>
 
-  <ellipse cx="916" cy="1322" rx="24" ry="12" fill="#E06820" stroke="#FFFFFF" stroke-width="1.3"/>
-  <text x="954" y="1322" class="legend-text">Local Store (SharedPreferences)</text>
+  <ellipse cx="924" cy="1322" rx="24" ry="12" fill="#E06820" stroke="#FFFFFF" stroke-width="1.3"/>
+  <text x="962" y="1322" class="legend-text">Local Store (SharedPreferences)</text>
 
-  <ellipse cx="1236" cy="1322" rx="24" ry="12" fill="#2B170B" stroke="#FB923C" stroke-width="1.3"/>
-  <text x="1274" y="1322" class="legend-text">External APIs &amp; OS Bridges</text>
+  <ellipse cx="1238" cy="1322" rx="24" ry="12" fill="#2B170B" stroke="#FB923C" stroke-width="1.3"/>
+  <text x="1276" y="1322" class="legend-text">External APIs &amp; OS Bridges</text>
 
-  <!-- Roadmap Badge -->
-  <rect x="1584" y="1304" width="670" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
-  <text x="1919" y="1322" class="pill-text">Planned Cloud Upgrade: Firebase Auth · Cloud Firestore Sync · Signed Release APK</text>
+  <rect x="1552" y="1304" width="710" height="36" rx="18" fill="#2B170B" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="1907" y="1322" class="pill-text">Next Roadmap: Firebase Auth · Cloud Firestore Sync · NFC Card Reader · Release APK</text>
 </svg>

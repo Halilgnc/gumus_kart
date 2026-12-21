@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Dart-3.5+-0175C2?logo=dart&logoColor=white" alt="Dart" />
   <img src="https://img.shields.io/badge/Version-2.0.0-E06820" alt="Version" />
+  <img src="https://img.shields.io/badge/Tests-44%20Passing-16A34A" alt="Tests" />
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-333333" alt="Platform" />
   <img src="https://img.shields.io/badge/Theme-Light%20%26%20Dark%20Mode-1B1B1E" alt="Theme" />
 </p>
@@ -20,7 +21,7 @@
 
 ## Overview
 
-**Gümüş Kart** is designed as a realistic end-to-end public transportation super-app tailored to Gümüşhane's mountainous valley geography, university commuter needs, and winter driving conditions. It covers **17 screens**, **6 core services**, and **4 reusable map/boarding components**, built with clean separation of UI, state management (`Provider`), and local persistence (`SharedPreferences`).
+**Gümüş Kart** is designed as a realistic end-to-end public transportation super-app tailored to Gümüşhane's mountainous valley geography, university commuter needs, and winter driving conditions. It covers **18 screens**, **6 modular `UlasimProvider` part extensions**, **7 core services**, and **4 reusable map/boarding components**, verified by **44 automated unit & widget tests**.
 
 ## System Flowchart
 
@@ -117,8 +118,8 @@ docs/
 ### Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/gumus-kart.git
-cd gumus-kart
+git clone https://github.com/Halilgnc/gumus_kart.git
+cd gumus_kart
 flutter pub get
 flutter run
 ```
@@ -131,15 +132,32 @@ flutter run -d chrome
 
 *(On Windows, you can also launch `iphone_onizleme.bat` for a framed mobile preview.)*
 
-### Demo Account
-Use the one-tap **Demo Account** button on the sign-in screen (`elif@gumushane.edu.tr`), continue as a **Guest**, or register a new **Student / Full / 65+ Senior** account locally.
+### Demo Accounts
+- **Passenger Demo:** Tap **Demo Hesapla Hızlı Gir** (`elif@gumushane.edu.tr`), continue as a **Guest**, or register a new **Student / Full / 65+ Senior** account locally.
+- **Municipal Admin Demo:** Tap **Belediye Yönetici Girişi (Demo)** (`admin@gumushane.bel.tr` / `admin29`) to access KPI summaries, Student/65+ visa approvals, instant announcement/ice-warning broadcasting, and live tariff editing.
+- **Offline Test Mode:** Enable **"Çevrimdışı Modu Test Et"** inside the **Profile** screen to test the offline banner, cached weather timestamp, 3-ride QR queue limit, and automatic sync on reconnect.
+
+---
+
+## Testing
+
+The project includes **44 automated unit & widget tests** covering routing, dark mode, profile/visa renewal, road geometry, timetables, multi-card wallet, auto top-up, intercity ticketing, multi-account isolation, real-clock live tracking, 60-min transfer discounts, offline sync queueing, and municipal admin operations:
+
+```bash
+flutter test
+```
+
+Latest status: **`44/44 passing`** and `flutter analyze` reports **`No issues found!`**.
 
 ---
 
 ## Roadmap
 
+- [x] **Offline Mode:** Connectivity banner, cached Open-Meteo weather timestamps, offline PNR tickets, and queued 3-ride QR boarding & feedback sync.
+- [x] **Municipal Admin Panel & 60-Min Transfers:** Role-based admin dashboard for visas, news/ice alerts, live fares, and automatic 50% transfer discounts.
+- [x] **Automated Test Suite:** 44 passing unit & widget tests across core user and admin flows.
+- [ ] **NFC Card Reading:** Tap physical 29 Gümüş Kart to inspect balance and write pending online top-ups.
 - [ ] **Cloud Backend:** Connect `YerelHesapServisi` and `UlasimProvider` to Firebase Auth & Cloud Firestore (live shared intercity seat inventory and cloud announcements).
-- [ ] **Offline Mode:** Connectivity banner, cached weather/route lookups, and offline pending-boarding queue.
 - [ ] **Production Release:** Signed Android `.apk` build for direct device installation.
 
 ---
