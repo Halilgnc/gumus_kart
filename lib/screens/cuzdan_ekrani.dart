@@ -1463,11 +1463,23 @@ class _CuzdanEkraniState extends State<CuzdanEkrani> {
                       return Container(
                         margin: const EdgeInsets.only(right: 4),
                         decoration: BoxDecoration(
-                          gradient: GumusTema.turuncuGecis,
+                          gradient: kart.blokeMi
+                              ? const LinearGradient(
+                                  colors: [
+                                    Color(0xFF991B1B),
+                                    Color(0xFF450A0A),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                )
+                              : GumusTema.turuncuGecis,
                           borderRadius: BorderRadius.circular(26),
                           boxShadow: [
                             BoxShadow(
-                              color: GumusTema.turuncu.withValues(alpha: 0.28),
+                              color: (kart.blokeMi
+                                      ? const Color(0xFF991B1B)
+                                      : GumusTema.turuncu)
+                                  .withValues(alpha: 0.28),
                               blurRadius: 20,
                               offset: const Offset(0, 8),
                             ),
@@ -1519,20 +1531,27 @@ class _CuzdanEkraniState extends State<CuzdanEkrani> {
                                   ),
                                 ),
                                 GestureDetector(
-                                  onTap: () => provider
-                                      .kartTipiDegistir(!kart.ogrenciMi),
+                                  onTap: kart.blokeMi
+                                      ? null
+                                      : () => provider
+                                          .kartTipiDegistir(!kart.ogrenciMi),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 10,
                                       vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.22),
+                                      color: kart.blokeMi
+                                          ? Colors.redAccent
+                                              .withValues(alpha: 0.45)
+                                          : Colors.white
+                                              .withValues(alpha: 0.22),
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Text(
-                                      kart.tarifeEtiketi,
+                                      kart.blokeMi
+                                          ? 'BLOKE'
+                                          : kart.tarifeEtiketi,
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 11.5,

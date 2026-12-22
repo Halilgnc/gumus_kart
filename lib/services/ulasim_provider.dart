@@ -49,14 +49,19 @@ class UlasimProvider extends ChangeNotifier {
   /// Extension part dosyalarından `@protected` `notifyListeners` çağırmak için.
   void _bildir() => notifyListeners();
 
-  final List<Durak> duraklar = ornekDuraklar;
-  final List<Hat> hatlar = ornekHatlar;
+  final List<Durak> _duraklar = List.of(ornekDuraklar);
+  final List<Hat> _hatlar = List.of(ornekHatlar);
   final List<Duyuru> _duyurular = List.of(ornekDuyurular);
   final List<DolumNoktasi> dolumNoktalari = ornekDolumNoktalari;
   final List<OzelMahalleServisi> mahalleServisleri = ozelMahalleServisleri;
-  final List<SehirlerArasiHat> sehirlerArasiHatlar = ornekSehirlerArasiHatlar;
+  final List<SehirlerArasiHat> _sehirlerArasiHatlar =
+      List.of(ornekSehirlerArasiHatlar);
   final List<SehirlerArasiBilet> _biletler = [];
 
+  List<Durak> get duraklar => List.unmodifiable(_duraklar);
+  List<Hat> get hatlar => List.unmodifiable(_hatlar);
+  List<SehirlerArasiHat> get sehirlerArasiHatlar =>
+      List.unmodifiable(_sehirlerArasiHatlar);
   List<Duyuru> get duyurular => List.unmodifiable(_duyurular);
 
   // Dinamik şehir içi tarifeler (B3 aktarma + B1 yönetici panelinden güncellenebilir)
@@ -111,6 +116,78 @@ class UlasimProvider extends ChangeNotifier {
     ),
   ];
 
+  // Yönetici tarafından yönetilebilen kart tipleri
+  final List<KartTipiTanimi> _kartTipleri = [
+    const KartTipiTanimi(
+      id: 'tam',
+      ad: 'Tam Kart',
+      aciklama: 'Standart şehir içi tam yolcu tarifesi.',
+      binisUcreti: 30.0,
+      aktarmaUcreti: 15.0,
+      sistemTipiMi: true,
+      renk: Color(0xFFE8521A),
+    ),
+    const KartTipiTanimi(
+      id: 'ogrenci',
+      ad: 'Öğrenci Kartı',
+      aciklama: 'Yıllık öğrenci vizesi gereken indirimli tarife.',
+      binisUcreti: 25.0,
+      aktarmaUcreti: 12.5,
+      vizeGerekliMi: true,
+      sistemTipiMi: true,
+      renk: Color(0xFF0284C7),
+    ),
+    const KartTipiTanimi(
+      id: 'altmisBesUstu',
+      ad: '65 Yaş+ Ücretsiz',
+      aciklama: '65 yaş üstü vatandaşlar için ücretsiz ve sade arayüzlü kart.',
+      binisUcreti: 0.0,
+      aktarmaUcreti: 0.0,
+      ucretsizMi: true,
+      sadeModOnerilir: true,
+      sistemTipiMi: true,
+      renk: Color(0xFF16A34A),
+    ),
+    const KartTipiTanimi(
+      id: 'engelli',
+      ad: 'Engelli / Gazi Kartı',
+      aciklama: 'Sağlık kurulu veya resmi belgeyle tanımlanan ücretsiz kart.',
+      binisUcreti: 0.0,
+      aktarmaUcreti: 0.0,
+      ucretsizMi: true,
+      vizeGerekliMi: true,
+      renk: Color(0xFF7C3AED),
+    ),
+  ];
+
+  // Yönetici panelindeki kayıp / çalıntı / bloke kart talepleri
+  final List<KayipKartTalebi> _kayipKartTalepleri = [
+    KayipKartTalebi(
+      id: 'kk_1',
+      kullaniciUid: 'usr_demo_ogr2',
+      kullaniciAdi: 'Zeynep Kaya',
+      kartId: 'k_ogr_2',
+      kartNo: '2900 •••• 4821',
+      kartEtiket: 'Öğrenci Kartım',
+      neden: 'Kayıp · Kampüs ring aracında düşürüldü',
+      talepAnindakiBakiye: 62.50,
+      durum: KayipKartDurumu.bekliyor,
+      tarih: DateTime(2026, 12, 20, 11, 30),
+    ),
+    KayipKartTalebi(
+      id: 'kk_2',
+      kullaniciUid: 'usr_demo_65',
+      kullaniciAdi: 'Mehmet Demir',
+      kartId: 'k_65_1',
+      kartNo: '2900 •••• 1959',
+      kartEtiket: '65 Yaş+ Kartım',
+      neden: 'Hasarlı · Temassız çip okumuyor',
+      talepAnindakiBakiye: 0.0,
+      durum: KayipKartDurumu.bekliyor,
+      tarih: DateTime(2026, 12, 21, 09, 15),
+    ),
+  ];
+
   GumusHavaDurumu? _havaDurumu;
   bool _havaYukleniyor = false;
 
@@ -153,7 +230,42 @@ class UlasimProvider extends ChangeNotifier {
   YolcuTipi _yolcuTipi = YolcuTipi.ogrenci;
   bool _sadeModAktif = false;
   String? _transferPinHash;
-  final List<YerelHesap> _hesaplar = [YerelHesapServisi.demoHesapOlustur()];
+  final List<YerelHesap> _hesaplar = [
+    YerelHesapServisi.demoHesapOlustur(),
+    ...YerelHesapServisi.ekDemoHesaplar(),
+  ];
+
+  // Tüm hesapların kartları (yönetici görünümü ve bloke/kayıp yönetimi için)
+  final Map<String, List<GumusKartModel>> _tumHesapKartlari = {
+    YerelHesapServisi.demoUid: [
+      const GumusKartModel(
+        id: 'k1',
+        etiket: 'Kişisel Kartım',
+        kartNo: '2900 •••• 0429',
+        ogrenciMi: true,
+        bakiye: 84.50,
+      ),
+    ],
+    'usr_demo_65': [
+      const GumusKartModel(
+        id: 'k_65_1',
+        etiket: '65 Yaş+ Kartım',
+        kartNo: '2900 •••• 1959',
+        ogrenciMi: false,
+        ucretsizMi: true,
+        bakiye: 0.0,
+      ),
+    ],
+    'usr_demo_ogr2': [
+      const GumusKartModel(
+        id: 'k_ogr_2',
+        etiket: 'Öğrenci Kartım',
+        kartNo: '2900 •••• 4821',
+        ogrenciMi: true,
+        bakiye: 62.50,
+      ),
+    ],
+  };
 
   LatLng _kullaniciKonumu = gumushaneMerkez;
   bool _gercekKonumKullaniliyor = false;
@@ -268,6 +380,39 @@ class UlasimProvider extends ChangeNotifier {
       .where((b) => b.durum == BasvuruDurumu.beklemede)
       .length;
 
+  List<KartTipiTanimi> get kartTipleri => List.unmodifiable(_kartTipleri);
+  List<KayipKartTalebi> get kayipKartTalepleri =>
+      List.unmodifiable(_kayipKartTalepleri);
+  int get bekleyenKayipKartSayisi => _kayipKartTalepleri
+      .where((t) => t.durum == KayipKartDurumu.bekliyor)
+      .length;
+
+  /// Belirli bir hesaba bağlı tüm Gümüş Kartları döndürür.
+  List<GumusKartModel> hesapKartlari(String uid) {
+    if (_oturumDurumu == OturumDurumu.kayitli && _aktifHesapUid == uid) {
+      return List.unmodifiable(_kartlar);
+    }
+    return List.unmodifiable(_tumHesapKartlari[uid] ?? const []);
+  }
+
+  /// Yönetici ekranı için tüm kayıtlı hesapların kart eşleşmeleri.
+  List<YoneticiKartKaydi> get tumKartKayitlari {
+    final sonuc = <YoneticiKartKaydi>[];
+    for (final h in _hesaplar) {
+      final liste = (_oturumDurumu == OturumDurumu.kayitli &&
+              _aktifHesapUid == h.uid)
+          ? _kartlar
+          : (_tumHesapKartlari[h.uid] ?? const <GumusKartModel>[]);
+      for (final k in liste) {
+        sonuc.add(YoneticiKartKaydi(hesap: h, kart: k));
+      }
+    }
+    return sonuc;
+  }
+
+  int get blokeKartSayisi =>
+      tumKartKayitlari.where((e) => e.kart.blokeMi).length;
+
   /// Son QR biniş denemesinde oluşan özel hata mesajını bir kez döndürür.
   String? sonBinisHataMesajiTuket() {
     final m = _sonBinisHataMesaji;
@@ -358,6 +503,11 @@ class UlasimProvider extends ChangeNotifier {
   // Kalıcı depolama (SharedPreferences)
   // ---------------------------------------------------------------------------
 
+  String _uidAnahtar(String uid, String anahtar) {
+    if (uid == YerelHesapServisi.demoUid) return anahtar;
+    return '${uid}_$anahtar';
+  }
+
   String _k(String anahtar) {
     if (_aktifHesapUid == null ||
         _aktifHesapUid == YerelHesapServisi.demoUid) {
@@ -372,17 +522,10 @@ class UlasimProvider extends ChangeNotifier {
       _kartlar
         ..clear()
         ..addAll(
-          kartJsonList.map((s) {
-            final m = jsonDecode(s) as Map<String, dynamic>;
-            return GumusKartModel(
-              id: m['id'] as String,
-              etiket: m['etiket'] as String,
-              kartNo: m['kartNo'] as String,
-              ogrenciMi: m['ogrenciMi'] as bool,
-              ucretsizMi: (m['ucretsizMi'] as bool?) ?? false,
-              bakiye: (m['bakiye'] as num).toDouble(),
-            );
-          }),
+          kartJsonList.map(
+            (s) =>
+                GumusKartModel.fromJson(jsonDecode(s) as Map<String, dynamic>),
+          ),
         );
     } else if (_aktifHesapUid == YerelHesapServisi.demoUid) {
       _kartlar
@@ -404,8 +547,16 @@ class UlasimProvider extends ChangeNotifier {
           ogrenciMi: eskiOgrenci,
         );
       }
+    } else if (_aktifHesapUid != null &&
+        _tumHesapKartlari.containsKey(_aktifHesapUid)) {
+      _kartlar
+        ..clear()
+        ..addAll(_tumHesapKartlari[_aktifHesapUid]!);
     } else {
       _kartlar.clear();
+    }
+    if (_aktifHesapUid != null) {
+      _tumHesapKartlari[_aktifHesapUid!] = List.of(_kartlar);
     }
 
     _aktifKartIndex = _kartlar.isEmpty
@@ -508,6 +659,83 @@ class UlasimProvider extends ChangeNotifier {
                 BekleyenIslem.fromJson(jsonDecode(s) as Map<String, dynamic>),
           ),
         );
+    }
+
+    final durakJson = prefs.getStringList('yoneticiDuraklar');
+    if (durakJson != null) {
+      _duraklar
+        ..clear()
+        ..addAll(
+          durakJson.map(
+            (s) => Durak.fromJson(jsonDecode(s) as Map<String, dynamic>),
+          ),
+        );
+    }
+
+    final hatJson = prefs.getStringList('yoneticiHatlar');
+    if (hatJson != null) {
+      _hatlar
+        ..clear()
+        ..addAll(
+          hatJson.map(
+            (s) => Hat.fromJson(jsonDecode(s) as Map<String, dynamic>),
+          ),
+        );
+    }
+
+    final saHatJson = prefs.getStringList('yoneticiSehirlerArasiHatlar');
+    if (saHatJson != null) {
+      _sehirlerArasiHatlar
+        ..clear()
+        ..addAll(
+          saHatJson.map(
+            (s) => SehirlerArasiHat.fromJson(
+              jsonDecode(s) as Map<String, dynamic>,
+            ),
+          ),
+        );
+    }
+
+    final kartTipiJson = prefs.getStringList('yoneticiKartTipleri');
+    if (kartTipiJson != null) {
+      _kartTipleri
+        ..clear()
+        ..addAll(
+          kartTipiJson.map(
+            (s) => KartTipiTanimi.fromJson(
+              jsonDecode(s) as Map<String, dynamic>,
+            ),
+          ),
+        );
+    }
+
+    final kayipJson = prefs.getStringList('yoneticiKayipKartTalepleri');
+    if (kayipJson != null) {
+      _kayipKartTalepleri
+        ..clear()
+        ..addAll(
+          kayipJson.map(
+            (s) => KayipKartTalebi.fromJson(
+              jsonDecode(s) as Map<String, dynamic>,
+            ),
+          ),
+        );
+    }
+
+    // Tüm hesapların kartlarını önbelleğe yükle (yönetici görünümü için).
+    for (final h in _hesaplar) {
+      final liste = prefs.getStringList(_uidAnahtar(h.uid, 'gumusKartlar'));
+      if (liste != null) {
+        _tumHesapKartlari[h.uid] = liste
+            .map(
+              (s) => GumusKartModel.fromJson(
+                jsonDecode(s) as Map<String, dynamic>,
+              ),
+            )
+            .toList();
+      } else {
+        _tumHesapKartlari.putIfAbsent(h.uid, () => []);
+      }
     }
 
     final kayitliTema = prefs.getString('temaModu');
@@ -617,6 +845,26 @@ class UlasimProvider extends ChangeNotifier {
       'bekleyenIslemler',
       _bekleyenIslemler.map((b) => jsonEncode(b.toJson())).toList(),
     );
+    await prefs.setStringList(
+      'yoneticiDuraklar',
+      _duraklar.map((d) => jsonEncode(d.toJson())).toList(),
+    );
+    await prefs.setStringList(
+      'yoneticiHatlar',
+      _hatlar.map((h) => jsonEncode(h.toJson())).toList(),
+    );
+    await prefs.setStringList(
+      'yoneticiSehirlerArasiHatlar',
+      _sehirlerArasiHatlar.map((h) => jsonEncode(h.toJson())).toList(),
+    );
+    await prefs.setStringList(
+      'yoneticiKartTipleri',
+      _kartTipleri.map((t) => jsonEncode(t.toJson())).toList(),
+    );
+    await prefs.setStringList(
+      'yoneticiKayipKartTalepleri',
+      _kayipKartTalepleri.map((k) => jsonEncode(k.toJson())).toList(),
+    );
     await prefs.setString('aktifOturumDurumu', _oturumDurumu.name);
     if (_aktifHesapUid != null) {
       await prefs.setString('aktifHesapUid', _aktifHesapUid!);
@@ -636,20 +884,10 @@ class UlasimProvider extends ChangeNotifier {
       _vizeBitisTarihi.toIso8601String(),
     );
     await prefs.setInt(_k('aktifKartIndex'), _aktifKartIndex);
+    _tumHesapKartlari[_aktifHesapUid!] = List.of(_kartlar);
     await prefs.setStringList(
       _k('gumusKartlar'),
-      _kartlar
-          .map(
-            (k) => jsonEncode({
-              'id': k.id,
-              'etiket': k.etiket,
-              'kartNo': k.kartNo,
-              'ogrenciMi': k.ogrenciMi,
-              'ucretsizMi': k.ucretsizMi,
-              'bakiye': k.bakiye,
-            }),
-          )
-          .toList(),
+      _kartlar.map((k) => jsonEncode(k.toJson())).toList(),
     );
     await prefs.setStringList(
       _k('kayitliBankaKartlari'),

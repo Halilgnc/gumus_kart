@@ -14,6 +14,36 @@ class Durak {
     required this.ad,
     required this.konum,
   });
+
+  Durak kopyala({
+    String? kod,
+    String? ad,
+    LatLng? konum,
+  }) =>
+      Durak(
+        id: id,
+        kod: kod ?? this.kod,
+        ad: ad ?? this.ad,
+        konum: konum ?? this.konum,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'kod': kod,
+        'ad': ad,
+        'lat': konum.latitude,
+        'lng': konum.longitude,
+      };
+
+  factory Durak.fromJson(Map<String, dynamic> m) => Durak(
+        id: m['id'] as String,
+        kod: m['kod'] as String,
+        ad: m['ad'] as String,
+        konum: LatLng(
+          (m['lat'] as num).toDouble(),
+          (m['lng'] as num).toDouble(),
+        ),
+      );
 }
 
 enum HatTipi { otobus, dolmus }
@@ -128,8 +158,98 @@ class Hat {
 
   int get toplamSureDakika => (durakIdleri.length - 1) * duraklarArasiDakika;
 
-  String get ilkSaat => seferSaatleri.first.replaceAll(':', '.');
-  String get sonSaat => seferSaatleri.last.replaceAll(':', '.');
+  String get ilkSaat =>
+      seferSaatleri.isEmpty ? '--.--' : seferSaatleri.first.replaceAll(':', '.');
+  String get sonSaat =>
+      seferSaatleri.isEmpty ? '--.--' : seferSaatleri.last.replaceAll(':', '.');
+
+  Hat kopyala({
+    String? kod,
+    String? ad,
+    HatTipi? tip,
+    Color? renk,
+    List<String>? durakIdleri,
+    int? duraklarArasiDakika,
+    List<String>? seferSaatleri,
+    List<String>? cumartesiSaatleri,
+    List<String>? pazarSaatleri,
+    List<String>? donusSeferSaatleri,
+    List<String>? donusCumartesiSaatleri,
+    List<String>? donusPazarSaatleri,
+    int? seferAraligiDakika,
+    double? tamUcret,
+    double? ogrenciUcret,
+  }) =>
+      Hat(
+        id: id,
+        kod: kod ?? this.kod,
+        ad: ad ?? this.ad,
+        tip: tip ?? this.tip,
+        renk: renk ?? this.renk,
+        durakIdleri: durakIdleri ?? this.durakIdleri,
+        duraklarArasiDakika: duraklarArasiDakika ?? this.duraklarArasiDakika,
+        seferSaatleri: seferSaatleri ?? this.seferSaatleri,
+        cumartesiSaatleri: cumartesiSaatleri ?? this.cumartesiSaatleri,
+        pazarSaatleri: pazarSaatleri ?? this.pazarSaatleri,
+        donusSeferSaatleri: donusSeferSaatleri ?? this.donusSeferSaatleri,
+        donusCumartesiSaatleri:
+            donusCumartesiSaatleri ?? this.donusCumartesiSaatleri,
+        donusPazarSaatleri: donusPazarSaatleri ?? this.donusPazarSaatleri,
+        seferAraligiDakika: seferAraligiDakika ?? this.seferAraligiDakika,
+        tamUcret: tamUcret ?? this.tamUcret,
+        ogrenciUcret: ogrenciUcret ?? this.ogrenciUcret,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'kod': kod,
+        'ad': ad,
+        'tip': tip.name,
+        'renk': renk.toARGB32(),
+        'durakIdleri': durakIdleri,
+        'duraklarArasiDakika': duraklarArasiDakika,
+        'seferSaatleri': seferSaatleri,
+        'cumartesiSaatleri': cumartesiSaatleri,
+        'pazarSaatleri': pazarSaatleri,
+        'donusSeferSaatleri': donusSeferSaatleri,
+        'donusCumartesiSaatleri': donusCumartesiSaatleri,
+        'donusPazarSaatleri': donusPazarSaatleri,
+        'seferAraligiDakika': seferAraligiDakika,
+        'tamUcret': tamUcret,
+        'ogrenciUcret': ogrenciUcret,
+      };
+
+  factory Hat.fromJson(Map<String, dynamic> m) => Hat(
+        id: m['id'] as String,
+        kod: m['kod'] as String,
+        ad: m['ad'] as String,
+        tip: HatTipi.values.firstWhere(
+          (t) => t.name == m['tip'],
+          orElse: () => HatTipi.otobus,
+        ),
+        renk: Color((m['renk'] as num).toInt()),
+        durakIdleri: List<String>.from(m['durakIdleri'] as List),
+        duraklarArasiDakika: (m['duraklarArasiDakika'] as num).toInt(),
+        seferSaatleri: List<String>.from(m['seferSaatleri'] as List),
+        cumartesiSaatleri: m['cumartesiSaatleri'] == null
+            ? null
+            : List<String>.from(m['cumartesiSaatleri'] as List),
+        pazarSaatleri: m['pazarSaatleri'] == null
+            ? null
+            : List<String>.from(m['pazarSaatleri'] as List),
+        donusSeferSaatleri: m['donusSeferSaatleri'] == null
+            ? null
+            : List<String>.from(m['donusSeferSaatleri'] as List),
+        donusCumartesiSaatleri: m['donusCumartesiSaatleri'] == null
+            ? null
+            : List<String>.from(m['donusCumartesiSaatleri'] as List),
+        donusPazarSaatleri: m['donusPazarSaatleri'] == null
+            ? null
+            : List<String>.from(m['donusPazarSaatleri'] as List),
+        seferAraligiDakika: (m['seferAraligiDakika'] as num).toInt(),
+        tamUcret: (m['tamUcret'] as num).toDouble(),
+        ogrenciUcret: (m['ogrenciUcret'] as num).toDouble(),
+      );
 }
 
 /// Haftanın belirli günlerinde çalışan belediye mahalle servisi (Canca, Çamlıköy vb.).
@@ -261,6 +381,8 @@ class GumusKartModel {
   final bool ogrenciMi;
   final bool ucretsizMi;
   final double bakiye;
+  final bool blokeMi;
+  final String? blokeNedeni;
 
   const GumusKartModel({
     required this.id,
@@ -269,6 +391,8 @@ class GumusKartModel {
     required this.ogrenciMi,
     this.ucretsizMi = false,
     required this.bakiye,
+    this.blokeMi = false,
+    this.blokeNedeni,
   });
 
   String get tarifeEtiketi => ucretsizMi
@@ -280,6 +404,9 @@ class GumusKartModel {
     bool? ogrenciMi,
     bool? ucretsizMi,
     double? bakiye,
+    bool? blokeMi,
+    String? blokeNedeni,
+    bool blokeNedeniTemizle = false,
   }) {
     return GumusKartModel(
       id: id,
@@ -288,8 +415,33 @@ class GumusKartModel {
       ogrenciMi: ogrenciMi ?? this.ogrenciMi,
       ucretsizMi: ucretsizMi ?? this.ucretsizMi,
       bakiye: bakiye ?? this.bakiye,
+      blokeMi: blokeMi ?? this.blokeMi,
+      blokeNedeni:
+          blokeNedeniTemizle ? null : (blokeNedeni ?? this.blokeNedeni),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'etiket': etiket,
+        'kartNo': kartNo,
+        'ogrenciMi': ogrenciMi,
+        'ucretsizMi': ucretsizMi,
+        'bakiye': bakiye,
+        'blokeMi': blokeMi,
+        'blokeNedeni': blokeNedeni,
+      };
+
+  factory GumusKartModel.fromJson(Map<String, dynamic> m) => GumusKartModel(
+        id: m['id'] as String,
+        etiket: m['etiket'] as String,
+        kartNo: m['kartNo'] as String,
+        ogrenciMi: (m['ogrenciMi'] as bool?) ?? false,
+        ucretsizMi: (m['ucretsizMi'] as bool?) ?? false,
+        bakiye: (m['bakiye'] as num).toDouble(),
+        blokeMi: (m['blokeMi'] as bool?) ?? false,
+        blokeNedeni: m['blokeNedeni'] as String?,
+      );
 }
 
 enum IslemTuru { yukleme, binis, transfer }
@@ -528,6 +680,68 @@ class SehirlerArasiHat {
     required this.seferSaatleri,
     this.koltukSayisi = 16,
   });
+
+  SehirlerArasiHat kopyala({
+    String? nereden,
+    String? nereye,
+    String? guzergahBaslik,
+    String? kalkisNoktasi,
+    String? peron,
+    String? isletmeci,
+    List<String>? araDuraklar,
+    int? sureDakika,
+    double? tamUcret,
+    double? ogrenciUcret,
+    List<String>? seferSaatleri,
+    int? koltukSayisi,
+  }) =>
+      SehirlerArasiHat(
+        id: id,
+        nereden: nereden ?? this.nereden,
+        nereye: nereye ?? this.nereye,
+        guzergahBaslik: guzergahBaslik ?? this.guzergahBaslik,
+        kalkisNoktasi: kalkisNoktasi ?? this.kalkisNoktasi,
+        peron: peron ?? this.peron,
+        isletmeci: isletmeci ?? this.isletmeci,
+        araDuraklar: araDuraklar ?? this.araDuraklar,
+        sureDakika: sureDakika ?? this.sureDakika,
+        tamUcret: tamUcret ?? this.tamUcret,
+        ogrenciUcret: ogrenciUcret ?? this.ogrenciUcret,
+        seferSaatleri: seferSaatleri ?? this.seferSaatleri,
+        koltukSayisi: koltukSayisi ?? this.koltukSayisi,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nereden': nereden,
+        'nereye': nereye,
+        'guzergahBaslik': guzergahBaslik,
+        'kalkisNoktasi': kalkisNoktasi,
+        'peron': peron,
+        'isletmeci': isletmeci,
+        'araDuraklar': araDuraklar,
+        'sureDakika': sureDakika,
+        'tamUcret': tamUcret,
+        'ogrenciUcret': ogrenciUcret,
+        'seferSaatleri': seferSaatleri,
+        'koltukSayisi': koltukSayisi,
+      };
+
+  factory SehirlerArasiHat.fromJson(Map<String, dynamic> m) => SehirlerArasiHat(
+        id: m['id'] as String,
+        nereden: m['nereden'] as String,
+        nereye: m['nereye'] as String,
+        guzergahBaslik: m['guzergahBaslik'] as String,
+        kalkisNoktasi: m['kalkisNoktasi'] as String,
+        peron: m['peron'] as String,
+        isletmeci: m['isletmeci'] as String,
+        araDuraklar: List<String>.from(m['araDuraklar'] as List),
+        sureDakika: (m['sureDakika'] as num).toInt(),
+        tamUcret: (m['tamUcret'] as num).toDouble(),
+        ogrenciUcret: (m['ogrenciUcret'] as num).toDouble(),
+        seferSaatleri: List<String>.from(m['seferSaatleri'] as List),
+        koltukSayisi: (m['koltukSayisi'] as num?)?.toInt() ?? 16,
+      );
 }
 
 enum BiletOdemeYontemi { gumusKart, bankaKarti }
@@ -688,6 +902,7 @@ class YerelHesap {
   final YolcuTipi yolcuTipi;
   final bool sadeModAktif;
   final bool kvkkOnayli;
+  final bool askidaMi;
   final DateTime kayitTarihi;
 
   const YerelHesap({
@@ -701,6 +916,7 @@ class YerelHesap {
     required this.yolcuTipi,
     this.sadeModAktif = false,
     this.kvkkOnayli = true,
+    this.askidaMi = false,
     required this.kayitTarihi,
   });
 
@@ -713,6 +929,7 @@ class YerelHesap {
     bool pinTemizle = false,
     YolcuTipi? yolcuTipi,
     bool? sadeModAktif,
+    bool? askidaMi,
   }) {
     return YerelHesap(
       uid: uid,
@@ -726,6 +943,7 @@ class YerelHesap {
       yolcuTipi: yolcuTipi ?? this.yolcuTipi,
       sadeModAktif: sadeModAktif ?? this.sadeModAktif,
       kvkkOnayli: kvkkOnayli,
+      askidaMi: askidaMi ?? this.askidaMi,
       kayitTarihi: kayitTarihi,
     );
   }
@@ -741,6 +959,7 @@ class YerelHesap {
         'yolcuTipi': yolcuTipi.name,
         'sadeModAktif': sadeModAktif,
         'kvkkOnayli': kvkkOnayli,
+        'askidaMi': askidaMi,
         'kayitTarihi': kayitTarihi.toIso8601String(),
       };
 
@@ -759,6 +978,7 @@ class YerelHesap {
       ),
       sadeModAktif: (m['sadeModAktif'] as bool?) ?? false,
       kvkkOnayli: (m['kvkkOnayli'] as bool?) ?? true,
+      askidaMi: (m['askidaMi'] as bool?) ?? false,
       kayitTarihi: DateTime.parse(m['kayitTarihi'] as String),
     );
   }
@@ -900,4 +1120,190 @@ class VizeBasvurusu {
         ),
         basvuruTarihi: DateTime.parse(m['basvuruTarihi'] as String),
       );
+}
+
+// -----------------------------------------------------------------------------
+// GENİŞLETİLMİŞ YÖNETİCİ PANELİ MODELLERİ (Kart Tipi, Kayıp/Bloke, Kullanıcı Kart)
+// -----------------------------------------------------------------------------
+
+/// Belediye yöneticisinin tanımlayabildiği ve ücretlendirebildiği Gümüş Kart tipi.
+class KartTipiTanimi {
+  final String id;
+  final String ad;
+  final String aciklama;
+  final double binisUcreti;
+  final double aktarmaUcreti;
+  final bool ucretsizMi;
+  final bool vizeGerekliMi;
+  final bool sadeModOnerilir;
+  final bool aktif;
+  final bool sistemTipiMi;
+  final Color renk;
+
+  const KartTipiTanimi({
+    required this.id,
+    required this.ad,
+    required this.aciklama,
+    required this.binisUcreti,
+    required this.aktarmaUcreti,
+    this.ucretsizMi = false,
+    this.vizeGerekliMi = false,
+    this.sadeModOnerilir = false,
+    this.aktif = true,
+    this.sistemTipiMi = false,
+    required this.renk,
+  });
+
+  KartTipiTanimi kopyala({
+    String? ad,
+    String? aciklama,
+    double? binisUcreti,
+    double? aktarmaUcreti,
+    bool? ucretsizMi,
+    bool? vizeGerekliMi,
+    bool? sadeModOnerilir,
+    bool? aktif,
+    Color? renk,
+  }) =>
+      KartTipiTanimi(
+        id: id,
+        ad: ad ?? this.ad,
+        aciklama: aciklama ?? this.aciklama,
+        binisUcreti: binisUcreti ?? this.binisUcreti,
+        aktarmaUcreti: aktarmaUcreti ?? this.aktarmaUcreti,
+        ucretsizMi: ucretsizMi ?? this.ucretsizMi,
+        vizeGerekliMi: vizeGerekliMi ?? this.vizeGerekliMi,
+        sadeModOnerilir: sadeModOnerilir ?? this.sadeModOnerilir,
+        aktif: aktif ?? this.aktif,
+        sistemTipiMi: sistemTipiMi,
+        renk: renk ?? this.renk,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'ad': ad,
+        'aciklama': aciklama,
+        'binisUcreti': binisUcreti,
+        'aktarmaUcreti': aktarmaUcreti,
+        'ucretsizMi': ucretsizMi,
+        'vizeGerekliMi': vizeGerekliMi,
+        'sadeModOnerilir': sadeModOnerilir,
+        'aktif': aktif,
+        'sistemTipiMi': sistemTipiMi,
+        'renk': renk.toARGB32(),
+      };
+
+  factory KartTipiTanimi.fromJson(Map<String, dynamic> m) => KartTipiTanimi(
+        id: m['id'] as String,
+        ad: m['ad'] as String,
+        aciklama: (m['aciklama'] as String?) ?? '',
+        binisUcreti: (m['binisUcreti'] as num).toDouble(),
+        aktarmaUcreti: (m['aktarmaUcreti'] as num).toDouble(),
+        ucretsizMi: (m['ucretsizMi'] as bool?) ?? false,
+        vizeGerekliMi: (m['vizeGerekliMi'] as bool?) ?? false,
+        sadeModOnerilir: (m['sadeModOnerilir'] as bool?) ?? false,
+        aktif: (m['aktif'] as bool?) ?? true,
+        sistemTipiMi: (m['sistemTipiMi'] as bool?) ?? false,
+        renk: Color((m['renk'] as num).toInt()),
+      );
+}
+
+enum KayipKartDurumu { bekliyor, blokeEdildi, bakiyeAktarildi, reddedildi }
+
+extension KayipKartDurumuAciklama on KayipKartDurumu {
+  String get etiket => switch (this) {
+        KayipKartDurumu.bekliyor => 'Bekliyor',
+        KayipKartDurumu.blokeEdildi => 'Bloke Edildi',
+        KayipKartDurumu.bakiyeAktarildi => 'Bakiye Aktarıldı',
+        KayipKartDurumu.reddedildi => 'Reddedildi',
+      };
+}
+
+/// Yönetici panelindeki kayıp / çalıntı / bloke kart talebi.
+class KayipKartTalebi {
+  final String id;
+  final String kullaniciUid;
+  final String kullaniciAdi;
+  final String kartId;
+  final String kartNo;
+  final String kartEtiket;
+  final String neden;
+  final double talepAnindakiBakiye;
+  final KayipKartDurumu durum;
+  final String? yeniKartNo;
+  final DateTime tarih;
+
+  const KayipKartTalebi({
+    required this.id,
+    required this.kullaniciUid,
+    required this.kullaniciAdi,
+    required this.kartId,
+    required this.kartNo,
+    required this.kartEtiket,
+    required this.neden,
+    required this.talepAnindakiBakiye,
+    required this.durum,
+    this.yeniKartNo,
+    required this.tarih,
+  });
+
+  KayipKartTalebi kopyala({
+    KayipKartDurumu? durum,
+    String? yeniKartNo,
+  }) =>
+      KayipKartTalebi(
+        id: id,
+        kullaniciUid: kullaniciUid,
+        kullaniciAdi: kullaniciAdi,
+        kartId: kartId,
+        kartNo: kartNo,
+        kartEtiket: kartEtiket,
+        neden: neden,
+        talepAnindakiBakiye: talepAnindakiBakiye,
+        durum: durum ?? this.durum,
+        yeniKartNo: yeniKartNo ?? this.yeniKartNo,
+        tarih: tarih,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'kullaniciUid': kullaniciUid,
+        'kullaniciAdi': kullaniciAdi,
+        'kartId': kartId,
+        'kartNo': kartNo,
+        'kartEtiket': kartEtiket,
+        'neden': neden,
+        'talepAnindakiBakiye': talepAnindakiBakiye,
+        'durum': durum.name,
+        'yeniKartNo': yeniKartNo,
+        'tarih': tarih.toIso8601String(),
+      };
+
+  factory KayipKartTalebi.fromJson(Map<String, dynamic> m) => KayipKartTalebi(
+        id: m['id'] as String,
+        kullaniciUid: m['kullaniciUid'] as String,
+        kullaniciAdi: m['kullaniciAdi'] as String,
+        kartId: m['kartId'] as String,
+        kartNo: m['kartNo'] as String,
+        kartEtiket: m['kartEtiket'] as String,
+        neden: m['neden'] as String,
+        talepAnindakiBakiye: (m['talepAnindakiBakiye'] as num).toDouble(),
+        durum: KayipKartDurumu.values.firstWhere(
+          (d) => d.name == m['durum'],
+          orElse: () => KayipKartDurumu.bekliyor,
+        ),
+        yeniKartNo: m['yeniKartNo'] as String?,
+        tarih: DateTime.parse(m['tarih'] as String),
+      );
+}
+
+/// Yönetici görünümünde bir kullanıcı hesabı ile ona bağlı kart eşleşmesi.
+class YoneticiKartKaydi {
+  final YerelHesap hesap;
+  final GumusKartModel kart;
+
+  const YoneticiKartKaydi({
+    required this.hesap,
+    required this.kart,
+  });
 }

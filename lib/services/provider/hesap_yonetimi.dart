@@ -55,6 +55,7 @@ extension HesapYonetimiExtension on UlasimProvider {
 
     // Yeni kullanıcı kartını satış noktasından alıp kendisi tanıtacağı için boş başlar.
     _kartlar.clear();
+    _tumHesapKartlari[yeni.uid] = [];
     _bankaKartlari.clear();
     _biletler.clear();
     _islemler.clear();
@@ -80,6 +81,9 @@ extension HesapYonetimiExtension on UlasimProvider {
     );
     if (idx < 0) return 'Bu e-posta adresiyle kayıtlı hesap bulunamadı.';
     final hesap = _hesaplar[idx];
+    if (hesap.askidaMi) {
+      return 'Bu hesap belediye yöneticisi tarafından askıya alınmıştır. Lütfen Kart Merkezi ile iletişime geçin.';
+    }
     if (hesap.sifreHash != guvenliOzet(sifre)) {
       return 'E-posta veya şifre hatalı.';
     }
@@ -199,6 +203,7 @@ extension HesapYonetimiExtension on UlasimProvider {
         await prefs.remove(_k(key));
       }
       _hesaplar.removeWhere((h) => h.uid == silinecekUid);
+      _tumHesapKartlari.remove(silinecekUid);
       await YerelHesapServisi.hesaplariKaydet(_hesaplar);
     }
     _kartlar.clear();

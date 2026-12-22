@@ -20,6 +20,16 @@ void qrBinisSheetGoster(BuildContext context) {
     );
     return;
   }
+  if (provider.aktifKart.blokeMi) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Bu Gümüş Kart bloke edilmiştir. Biniş için Kart Merkezi ile iletişime geçin.',
+        ),
+      ),
+    );
+    return;
+  }
 
   showModalBottomSheet<void>(
     context: context,

@@ -221,7 +221,10 @@ extension CuzdanYonetimiExtension on UlasimProvider {
     required double miktar,
     String? not,
   }) {
-    if (_kartlar.isEmpty || miktar <= 0 || aktifKart.bakiye < miktar) {
+    if (_kartlar.isEmpty ||
+        aktifKart.blokeMi ||
+        miktar <= 0 ||
+        aktifKart.bakiye < miktar) {
       return false;
     }
     _kartlar[aktifKartIndex] =
@@ -304,6 +307,11 @@ extension CuzdanYonetimiExtension on UlasimProvider {
     _sonBinisHataMesaji = null;
     if (_kartlar.isEmpty) {
       _sonBinisHataMesaji = 'Önce bir Gümüş Kart ekleyin.';
+      return false;
+    }
+    if (aktifKart.blokeMi) {
+      _sonBinisHataMesaji =
+          'Bu Gümüş Kart bloke edilmiştir. Biniş için Kart Merkezi veya yönetici ile iletişime geçin.';
       return false;
     }
     if (cevrimdisiMi && kalanCevrimdisiBinisHakki <= 0) {

@@ -36,11 +36,37 @@ class YerelHesapServisi {
         kayitTarihi: DateTime(2026, 12, 1),
       );
 
+  static List<YerelHesap> ekDemoHesaplar() => [
+        YerelHesap(
+          uid: 'usr_demo_65',
+          ad: 'Mehmet Demir',
+          eposta: 'mehmet.demir@ornek.com',
+          telefon: '+90 532 029 65 65',
+          sifreHash: guvenliOzet(demoSifre),
+          yolcuTipi: YolcuTipi.altmisBesUstu,
+          sadeModAktif: true,
+          kvkkOnayli: true,
+          kayitTarihi: DateTime(2026, 11, 20),
+        ),
+        YerelHesap(
+          uid: 'usr_demo_ogr2',
+          ad: 'Zeynep Kaya',
+          eposta: 'zeynep.kaya@gumushane.edu.tr',
+          telefon: '+90 534 029 48 21',
+          okul: 'Gümüşhane Üniversitesi · Sağlık Bilimleri Fak.',
+          sifreHash: guvenliOzet(demoSifre),
+          yolcuTipi: YolcuTipi.ogrenci,
+          sadeModAktif: false,
+          kvkkOnayli: true,
+          kayitTarihi: DateTime(2026, 11, 28),
+        ),
+      ];
+
   static Future<List<YerelHesap>> hesaplariYukle() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonList = prefs.getStringList(_hesaplarKey);
     if (jsonList == null) {
-      final ilkListe = [demoHesapOlustur()];
+      final ilkListe = [demoHesapOlustur(), ...ekDemoHesaplar()];
       await hesaplariKaydet(ilkListe);
       return ilkListe;
     }
