@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gumushane_ulasim/models/models.dart';
+import 'package:gumushane_ulasim/screens/ana_ekran.dart';
 import 'package:gumushane_ulasim/screens/profil_ekrani.dart';
 import 'package:gumushane_ulasim/services/hava_servisi.dart';
 import 'package:gumushane_ulasim/services/ulasim_provider.dart';
@@ -368,6 +369,49 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
       expect(tiklandi, isTrue);
+    });
+  });
+
+  group('Alt menü sıralaması ve orta Ana sayfa butonu', () {
+    testWidgets('Sıralama Hatlar · Yol tarifi · Ana sayfa · Cüzdan · Profil ve başlangıç index 2', (tester) async {
+      final provider = UlasimProvider();
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: provider,
+          child: const MaterialApp(
+            home: AnaEkran(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final indexedStack =
+          tester.widget<IndexedStack>(find.byType(IndexedStack));
+      expect(indexedStack.index, 2);
+
+      final altMenuFinder = find.byWidget(
+        tester.widget<Scaffold>(find.byType(Scaffold).first).bottomNavigationBar!,
+      );
+      final hatlarX = tester
+          .getCenter(find.descendant(of: altMenuFinder, matching: find.text('Hatlar')))
+          .dx;
+      final yolTarifiX = tester
+          .getCenter(find.descendant(of: altMenuFinder, matching: find.text('Yol tarifi')))
+          .dx;
+      final anaSayfaX = tester
+          .getCenter(find.descendant(of: altMenuFinder, matching: find.text('Ana sayfa')))
+          .dx;
+      final cuzdanX = tester
+          .getCenter(find.descendant(of: altMenuFinder, matching: find.text('Cüzdan')))
+          .dx;
+      final profilX = tester
+          .getCenter(find.descendant(of: altMenuFinder, matching: find.text('Profil')))
+          .dx;
+
+      expect(hatlarX < yolTarifiX, isTrue);
+      expect(yolTarifiX < anaSayfaX, isTrue);
+      expect(anaSayfaX < cuzdanX, isTrue);
+      expect(cuzdanX < profilX, isTrue);
     });
   });
 }

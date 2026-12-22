@@ -19,7 +19,7 @@ import 'sehirler_arasi_ekrani.dart';
 import 'yol_tarifi_ekrani.dart';
 
 /// 5 sekmeli ana uygulama iskeleti:
-/// [Ana sayfa] - [Hatlar] - [Yol tarifi] - [Cüzdan] - [Profil]
+/// [Hatlar] - [Yol tarifi] - [Ana sayfa] - [Cüzdan] - [Profil]
 class AnaEkran extends StatefulWidget {
   const AnaEkran({super.key});
 
@@ -28,7 +28,7 @@ class AnaEkran extends StatefulWidget {
 }
 
 class _AnaEkranState extends State<AnaEkran> {
-  int _seciliSekme = 0;
+  int _seciliSekme = 2;
   String? _seciliHatId;
 
   void _sekmeDegistir(int index, {String? hatId}) {
@@ -45,10 +45,10 @@ class _AnaEkranState extends State<AnaEkran> {
       body: IndexedStack(
         index: _seciliSekme,
         children: [
-          AnaSayfaSekmesi(onSekmeGit: _sekmeDegistir),
           HatlarEkrani(baslangicHatId: _seciliHatId),
-          YolTarifiEkrani(onGeriAnaSayfa: () => _sekmeDegistir(0)),
-          CuzdanEkrani(onGeriAnaSayfa: () => _sekmeDegistir(0)),
+          YolTarifiEkrani(onGeriAnaSayfa: () => _sekmeDegistir(2)),
+          AnaSayfaSekmesi(onSekmeGit: _sekmeDegistir),
+          CuzdanEkrani(onGeriAnaSayfa: () => _sekmeDegistir(2)),
           const ProfilEkrani(sekmeModu: true),
         ],
       ),
@@ -73,13 +73,13 @@ class _GumusAltMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const ogeler = [
-      (Icons.home_outlined, Icons.home_rounded, 'Ana sayfa'),
       (
         Icons.directions_bus_outlined,
         Icons.directions_bus_rounded,
         'Hatlar',
       ),
       (Icons.route_outlined, Icons.route_rounded, 'Yol tarifi'),
+      (Icons.home_outlined, Icons.home_rounded, 'Ana sayfa'),
       (
         Icons.account_balance_wallet_outlined,
         Icons.account_balance_wallet_rounded,
@@ -100,11 +100,76 @@ class _GumusAltMenu extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64,
+          height: 74,
           child: Row(
             children: List.generate(ogeler.length, (i) {
               final secili = i == seciliIndex;
+              final ortaAnaSayfa = i == 2;
               final renk = secili ? GumusTema.turuncu : pasifRenk;
+
+              if (ortaAnaSayfa) {
+                return Expanded(
+                  child: GumusBasmaEfekti(
+                    basiliOlcek: 0.93,
+                    opaklikEfekti: false,
+                    child: InkWell(
+                      onTap: () => onSecildi(i),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            curve: Curves.easeOutCubic,
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFFFF7A33), Color(0xFFFF5E1A)],
+                              ),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(
+                                  alpha: secili ? 0.35 : 0.16,
+                                ),
+                                width: 1.4,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFFF661A).withValues(
+                                    alpha: secili ? 0.45 : 0.28,
+                                  ),
+                                  blurRadius: secili ? 14 : 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.home_rounded,
+                              color: Colors.white,
+                              size: 27,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            ogeler[i].$3,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight:
+                                  secili ? FontWeight.w700 : FontWeight.w500,
+                              color: renk,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+
               return Expanded(
                 child: GumusBasmaEfekti(
                   basiliOlcek: 0.94,
@@ -374,7 +439,7 @@ class _AnaSayfaSekmesiState extends State<AnaSayfaSekmesi> {
                             InkWell(
                               borderRadius: BorderRadius.circular(10),
                               onTap: () => widget.onSekmeGit(
-                                1,
+                                0,
                                 hatId: siradaki.hat.id,
                               ),
                               child: Row(
