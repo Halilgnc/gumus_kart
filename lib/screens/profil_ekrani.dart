@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../models/models.dart';
 import '../services/ulasim_provider.dart';
 import '../theme/gumus_tema.dart';
 import '../widgets/ortak.dart';
@@ -253,6 +254,7 @@ class ProfilEkrani extends StatelessWidget {
       '${t.day.toString().padLeft(2, '0')}.${t.month.toString().padLeft(2, '0')}.${t.year}';
 
   void _bilgileriDuzenleSheet(BuildContext context, UlasimProvider provider) {
+    final ogrenciProfil = provider.yolcuTipi == YolcuTipi.ogrenci;
     final adCtrl = TextEditingController(text: provider.kullaniciAdi);
     final okulCtrl = TextEditingController(text: provider.ogrenciOkul);
     final telCtrl = TextEditingController(text: provider.kullaniciTelefon);
@@ -295,7 +297,9 @@ class ProfilEkrani extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Gümüş Kart hesabınıza bağlı iletişim ve okul bilgilerinizi güncelleyin.',
+                  ogrenciProfil
+                      ? 'Gümüş Kart hesabınıza bağlı iletişim ve okul bilgilerinizi güncelleyin.'
+                      : 'Gümüş Kart hesabınıza bağlı iletişim bilgilerinizi güncelleyin.',
                   style: TextStyle(
                     fontSize: 13.5,
                     color: GumusTema.metinIkincilRengi(ctx),
@@ -307,12 +311,14 @@ class ProfilEkrani extends StatelessWidget {
                   ikon: Icons.person_outline_rounded,
                   controller: adCtrl,
                 ),
-                const SizedBox(height: 12),
-                _ProfilAlan(
-                  etiket: 'Üniversite / Okul / Kurum',
-                  ikon: Icons.school_outlined,
-                  controller: okulCtrl,
-                ),
+                if (ogrenciProfil) ...[
+                  const SizedBox(height: 12),
+                  _ProfilAlan(
+                    etiket: 'Üniversite / Okul / Kurum',
+                    ikon: Icons.school_outlined,
+                    controller: okulCtrl,
+                  ),
+                ],
                 const SizedBox(height: 12),
                 _ProfilAlan(
                   etiket: 'Telefon Numarası',
@@ -364,7 +370,7 @@ class ProfilEkrani extends StatelessWidget {
                             ad: adCtrl.text,
                             telefon: telCtrl.text,
                             eposta: epostaCtrl.text,
-                            okul: okulCtrl.text,
+                            okul: ogrenciProfil ? okulCtrl.text : null,
                           );
                           Navigator.pop(ctx);
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -397,6 +403,7 @@ class ProfilEkrani extends StatelessWidget {
     final provider = context.watch<UlasimProvider>();
     final karanlik = GumusTema.karanlikMi(context);
     final aktifKart = provider.aktifKartOrNull;
+    final ogrenciProfil = provider.yolcuTipi == YolcuTipi.ogrenci;
     final yesilArkaPlan = karanlik
         ? GumusTema.basari.withValues(alpha: 0.18)
         : const Color(0xFFDCFCE7);
@@ -584,7 +591,9 @@ class ProfilEkrani extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  provider.ogrenciOkul,
+                                  provider.ogrenciOkul.trim().isNotEmpty
+                                      ? provider.ogrenciOkul
+                                      : '${provider.yolcuTipi.ad} Yolcu · Gümüş Kart',
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w500,
@@ -668,18 +677,26 @@ class ProfilEkrani extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _OzetIstatistikKarti(
-                        ikon: Icons.savings_outlined,
-                        etiket: 'Öğrenci Kazancı',
-                        deger: tlFormatla(provider.ogrenciTasarrufTutari),
+                        ikon: ogrenciProfil
+                            ? Icons.savings_outlined
+                            : Icons.account_balance_wallet_outlined,
+                        etiket: ogrenciProfil
+                            ? 'Öğrenci Kazancı'
+                            : 'Bu Ay Harcama',
+                        deger: tlFormatla(
+                          ogrenciProfil
+                              ? provider.ogrenciTasarrufTutari
+                              : provider.aylikToplamHarcama,
+                        ),
                         vurgulu: true,
                       ),
                     ),
                   ],
                 ),
 
+                // 3. Öğrenci Vize Durumu Kartı (yalnızca öğrenci hesaplarda)
+                if (ogrenciProfil) ...[
                 const SizedBox(height: 18),
-
-                // 3. Öğrenci Vize Durumu Kartı
                 Container(
                   decoration: GumusTema.kartDekorasyonu(context, yaricap: 22),
                   padding: const EdgeInsets.all(18),
@@ -840,6 +857,7 @@ class ProfilEkrani extends StatelessWidget {
                     ],
                   ),
                 ),
+                ],
                 ],
 
                 const SizedBox(height: 18),
@@ -1049,9 +1067,11 @@ class ProfilEkrani extends StatelessWidget {
                   Container(
                     decoration: GumusTema.kartDekorasyonu(context, yaricap: 22),
                     padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                         Text(
                           'Hesap & Güvenlik',
                           style: TextStyle(
@@ -1264,6 +1284,7 @@ class ProfilEkrani extends StatelessWidget {
                           onTap: () => _hesapSilOnayDialog(context, provider),
                         ),
                       ],
+                    ),
                     ),
                   ),
                 ],

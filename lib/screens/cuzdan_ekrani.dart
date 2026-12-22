@@ -2097,8 +2097,14 @@ class _AylikOzetKarti extends StatelessWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: _OzetSutun(
-                  etiket: 'Öğrenci kazancı',
-                  deger: tlFormatla(provider.ogrenciTasarrufTutari),
+                  etiket: provider.yolcuTipi == YolcuTipi.ogrenci
+                      ? 'Öğrenci kazancı'
+                      : 'Bu ay yükleme',
+                  deger: tlFormatla(
+                    provider.yolcuTipi == YolcuTipi.ogrenci
+                        ? provider.ogrenciTasarrufTutari
+                        : provider.aylikToplamYukleme,
+                  ),
                   yesilVurgu: true,
                 ),
               ),

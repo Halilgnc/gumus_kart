@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter" />
   <img src="https://img.shields.io/badge/Dart-3.5+-0175C2?logo=dart&logoColor=white" alt="Dart" />
   <img src="https://img.shields.io/badge/Version-2.0.0-E06820" alt="Version" />
-  <img src="https://img.shields.io/badge/Tests-44%20Passing-16A34A" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-45%20Passing-16A34A" alt="Tests" />
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-333333" alt="Platform" />
   <img src="https://img.shields.io/badge/Theme-Light%20%26%20Dark%20Mode-1B1B1E" alt="Theme" />
 </p>
@@ -21,7 +21,7 @@
 
 ## Overview
 
-**Gümüş Kart** is designed as a realistic end-to-end public transportation super-app tailored to Gümüşhane's mountainous valley geography, university commuter needs, and winter driving conditions. It covers **18 screens**, **6 modular `UlasimProvider` part extensions**, **7 core services**, and **4 reusable map/boarding components**, verified by **44 automated unit & widget tests**.
+**Gümüş Kart** is designed as a realistic end-to-end public transportation super-app tailored to Gümüşhane's mountainous valley geography, university commuter needs, and winter driving conditions. It covers **18 screens**, **6 modular `UlasimProvider` part extensions**, **7 core services**, and **4 reusable map/boarding components**, verified by **45 automated unit & widget tests**.
 
 ## System Flowchart
 
@@ -141,13 +141,13 @@ flutter run -d chrome
 
 ## Testing
 
-The project includes **44 automated unit & widget tests** covering routing, dark mode, profile/visa renewal, road geometry, timetables, multi-card wallet, auto top-up, intercity ticketing, multi-account isolation, real-clock live tracking, 60-min transfer discounts, offline sync queueing, and municipal admin operations:
+The project includes **45 automated unit & widget tests** covering routing, dark mode, profile/visa renewal, road geometry, timetables, multi-card wallet, auto top-up, intercity ticketing, multi-account isolation, real-clock live tracking, 60-min transfer discounts, offline sync queueing, and municipal admin operations:
 
 ```bash
 flutter test
 ```
 
-Latest status: **`44/44 passing`** and `flutter analyze` reports **`No issues found!`**.
+Latest status: **`45/45 passing`** and `flutter analyze` reports **`No issues found!`**.
 
 ---
 
@@ -155,7 +155,7 @@ Latest status: **`44/44 passing`** and `flutter analyze` reports **`No issues fo
 
 - [x] **Offline Mode:** Connectivity banner, cached Open-Meteo weather timestamps, offline PNR tickets, and queued 3-ride QR boarding & feedback sync.
 - [x] **Municipal Admin Panel & 60-Min Transfers:** Role-based admin dashboard for visas, news/ice alerts, live fares, and automatic 50% transfer discounts.
-- [x] **Automated Test Suite:** 44 passing unit & widget tests across core user and admin flows.
+- [x] **Automated Test Suite:** 45 passing unit & widget tests across core user and admin flows.
 - [ ] **NFC Card Reading:** Tap physical 29 Gümüş Kart to inspect balance and write pending online top-ups.
 - [ ] **Cloud Backend:** Connect `YerelHesapServisi` and `UlasimProvider` to Firebase Auth & Cloud Firestore (live shared intercity seat inventory and cloud announcements).
 - [ ] **Production Release:** Signed Android `.apk` build for direct device installation.

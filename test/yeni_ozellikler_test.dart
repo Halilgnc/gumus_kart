@@ -1,7 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gumushane_ulasim/models/models.dart';
+import 'package:gumushane_ulasim/screens/profil_ekrani.dart';
 import 'package:gumushane_ulasim/services/hava_servisi.dart';
 import 'package:gumushane_ulasim/services/ulasim_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -292,6 +295,48 @@ void main() {
       final vz1 = provider.vizeBasvurulari.firstWhere((b) => b.id == 'vz_1');
       expect(vz1.durum, BasvuruDurumu.onaylandi);
       expect(provider.vizeBitisTarihi.year, eskiYil + 1);
+    });
+  });
+
+  group('Profil ekranı yolcu tipine göre görünürlük', () {
+    testWidgets('Tam hesapta Öğrenci Vize kartı gizlenir, öğrenci hesapta görünür', (tester) async {
+      final tamProvider = UlasimProvider();
+      await tamProvider.kayitOl(
+        ad: 'Ahmet Kaya',
+        eposta: 'ahmet.tam@ornek.com',
+        telefon: '05351234567',
+        sifre: '123456',
+        yolcuTipi: YolcuTipi.tam,
+        kvkkOnayli: true,
+      );
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: tamProvider,
+          child: const MaterialApp(
+            home: ProfilEkrani(sekmeModu: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Öğrenci Vize Durumu'), findsNothing);
+      expect(find.text('Öğrenci Vizesini Yenile'), findsNothing);
+      expect(find.text('Bu Ay Harcama'), findsOneWidget);
+
+      final ogrProvider = UlasimProvider();
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: ogrProvider,
+          child: const MaterialApp(
+            home: ProfilEkrani(sekmeModu: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Öğrenci Vize Durumu'), findsOneWidget);
+      expect(find.text('Öğrenci Vizesini Yenile'), findsOneWidget);
     });
   });
 }
