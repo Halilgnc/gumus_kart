@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../screens/alarm_ekrani.dart';
 import '../theme/gumus_tema.dart';
 import 'harita_ortak.dart';
+import 'ortak.dart';
 
 /// Canlı takip ekranında seçili otobüs için yolcu odaklı araç detay penceresi.
 Future<void> aracDetaySheetAc(
@@ -280,10 +281,12 @@ class _IslemSatiri extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Container(
+    return GumusBasmaEfekti(
+      basiliOlcek: 0.97,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: GumusTema.arkaPlanRengi(context),
@@ -334,6 +337,7 @@ class _IslemSatiri extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

@@ -106,29 +106,47 @@ class _GumusAltMenu extends StatelessWidget {
               final secili = i == seciliIndex;
               final renk = secili ? GumusTema.turuncu : pasifRenk;
               return Expanded(
-                child: InkWell(
-                  onTap: () => onSecildi(i),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        secili ? ogeler[i].$2 : ogeler[i].$1,
-                        color: renk,
-                        size: 23,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        ogeler[i].$3,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight:
-                              secili ? FontWeight.w700 : FontWeight.w500,
-                          color: renk,
+                child: GumusBasmaEfekti(
+                  basiliOlcek: 0.94,
+                  opaklikEfekti: false,
+                  child: InkWell(
+                    onTap: () => onSecildi(i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: secili
+                                ? GumusTema.seftaliRengi(context)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(
+                            secili ? ogeler[i].$2 : ogeler[i].$1,
+                            color: renk,
+                            size: 22,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 3),
+                        Text(
+                          ogeler[i].$3,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight:
+                                secili ? FontWeight.w700 : FontWeight.w500,
+                            color: renk,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -268,15 +286,17 @@ class _AnaSayfaSekmesiState extends State<AnaSayfaSekmesi> {
 
                   // 60 dk Aktarma Hakkı Canlı Geri Sayım Şeridi (B3)
                   if (aktarmaDk > 0) ...[
-                    Material(
-                      color: GumusTema.basari.withValues(
-                        alpha: karanlik ? 0.20 : 0.12,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
+                    GumusBasmaEfekti(
+                      basiliOlcek: 0.97,
+                      child: Material(
+                        color: GumusTema.basari.withValues(
+                          alpha: karanlik ? 0.20 : 0.12,
+                        ),
                         borderRadius: BorderRadius.circular(16),
-                        onTap: () => qrBinisSheetGoster(context),
-                        child: Container(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => qrBinisSheetGoster(context),
+                          child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 11,
@@ -315,6 +335,7 @@ class _AnaSayfaSekmesiState extends State<AnaSayfaSekmesi> {
                           ),
                         ),
                       ),
+                    ),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -579,72 +600,75 @@ class _AnaSayfaSekmesiState extends State<AnaSayfaSekmesi> {
                   const SizedBox(height: 12),
 
                   // Şehirler Arası Trabzon & Bayburt Minibüs Kartı
-                  Container(
-                    decoration: GumusTema.kartDekorasyonu(context, yaricap: 18),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const SehirlerArasiEkrani(),
+                  GumusBasmaEfekti(
+                    basiliOlcek: 0.97,
+                    child: Container(
+                      decoration: GumusTema.kartDekorasyonu(context, yaricap: 18),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SehirlerArasiEkrani(),
+                            ),
                           ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: GumusTema.seftaliRengi(context),
-                                  borderRadius: BorderRadius.circular(12),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    color: GumusTema.seftaliRengi(context),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.commute_rounded,
+                                    color: GumusTema.turuncu,
+                                    size: 22,
+                                  ),
                                 ),
-                                child: const Icon(
-                                  Icons.commute_rounded,
-                                  color: GumusTema.turuncu,
-                                  size: 22,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Şehirler Arası · Trabzon & Bayburt',
-                                      style: TextStyle(
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: GumusTema.metinAnaRengi(context),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      provider.aktifBiletler.isEmpty
-                                          ? 'Zigana & Vauk minibüs saatleri · Koltuklu bilet'
-                                          : '${provider.aktifBiletler.length} aktif biletin var · Seferler & Biletlerim',
-                                      style: TextStyle(
-                                        fontSize: 12.2,
-                                        color: GumusTema.metinIkincilRengi(
-                                          context,
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Şehirler Arası · Trabzon & Bayburt',
+                                        style: TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: GumusTema.metinAnaRengi(context),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        provider.aktifBiletler.isEmpty
+                                            ? 'Zigana & Vauk minibüs saatleri · Koltuklu bilet'
+                                            : '${provider.aktifBiletler.length} aktif biletin var · Seferler & Biletlerim',
+                                        style: TextStyle(
+                                          fontSize: 12.2,
+                                          color: GumusTema.metinIkincilRengi(
+                                            context,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                size: 15,
-                                color: GumusTema.metinIkincilRengi(context),
-                              ),
-                            ],
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 15,
+                                  color: GumusTema.metinIkincilRengi(context),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -1017,16 +1041,19 @@ class _UstYuvarlakButon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: ipucu,
-      child: Material(
-        color: GumusTema.seftaliRengi(context),
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 38,
-            height: 38,
-            child: Icon(ikon, color: GumusTema.turuncu, size: 19),
+      child: GumusBasmaEfekti(
+        basiliOlcek: 0.92,
+        child: Material(
+          color: GumusTema.seftaliRengi(context),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Icon(ikon, color: GumusTema.turuncu, size: 19),
+            ),
           ),
         ),
       ),
@@ -1047,29 +1074,32 @@ class _AracKarti extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: GumusTema.kartDekorasyonu(context, yaricap: 18),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(ikon, color: GumusTema.turuncu, size: 24),
-                const SizedBox(height: 14),
-                Text(
-                  baslik,
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: GumusTema.metinAnaRengi(context),
+    return GumusBasmaEfekti(
+      basiliOlcek: 0.95,
+      child: Container(
+        decoration: GumusTema.kartDekorasyonu(context, yaricap: 18),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(ikon, color: GumusTema.turuncu, size: 24),
+                  const SizedBox(height: 14),
+                  Text(
+                    baslik,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: GumusTema.metinAnaRengi(context),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

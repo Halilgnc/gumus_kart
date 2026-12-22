@@ -150,37 +150,40 @@ class GumusUstBaslik extends StatelessWidget {
                   if (sagIkonGoster) const SizedBox(width: 8),
                 ],
                 if (sagIkonGoster)
-                  Material(
-                    color: seftaliZemin,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onSagTik,
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Icon(sagIkon, color: GumusTema.turuncu, size: 22),
-                            if (bildirimNoktasi)
-                              Positioned(
-                                top: 11,
-                                right: 12,
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: GumusTema.turuncu,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: seftaliZemin,
-                                      width: 1.5,
+                  GumusBasmaEfekti(
+                    basiliOlcek: 0.92,
+                    child: Material(
+                      color: seftaliZemin,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: onSagTik,
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Icon(sagIkon, color: GumusTema.turuncu, size: 22),
+                              if (bildirimNoktasi)
+                                Positioned(
+                                  top: 11,
+                                  right: 12,
+                                  child: Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: GumusTema.turuncu,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: seftaliZemin,
+                                        width: 1.5,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -346,5 +349,90 @@ class CevrimdisiDurumSeridi extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Yaylanma ve titreşim olmadan yalnızca hafif içeri çökme (`scale`) +
+/// yumuşak opaklık tepkisi veren ortak dokunma animasyon sarmalayıcısı.
+class GumusBasmaEfekti extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final double basiliOlcek;
+  final bool opaklikEfekti;
+  final bool etkin;
+
+  const GumusBasmaEfekti({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.basiliOlcek = 0.96,
+    this.opaklikEfekti = true,
+    this.etkin = true,
+  });
+
+  @override
+  State<GumusBasmaEfekti> createState() => _GumusBasmaEfektiState();
+}
+
+class _GumusBasmaEfektiState extends State<GumusBasmaEfekti> {
+  bool _basili = false;
+  Offset? _baslangic;
+
+  void _durumGuncelle(bool yeni) {
+    if (_basili == yeni || !mounted) return;
+    setState(() => _basili = yeni);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final animasyonlu = AnimatedScale(
+      scale: (widget.etkin && _basili) ? widget.basiliOlcek : 1.0,
+      duration: Duration(milliseconds: _basili ? 90 : 120),
+      curve: Curves.easeOutCubic,
+      child: widget.opaklikEfekti
+          ? AnimatedOpacity(
+              opacity: (widget.etkin && _basili) ? 0.92 : 1.0,
+              duration: Duration(milliseconds: _basili ? 90 : 120),
+              curve: Curves.easeOutCubic,
+              child: widget.child,
+            )
+          : widget.child,
+    );
+
+    final dinleyici = Listener(
+      onPointerDown: widget.etkin
+          ? (e) {
+              _baslangic = e.position;
+              _durumGuncelle(true);
+            }
+          : null,
+      onPointerMove: widget.etkin
+          ? (e) {
+              if (_basili &&
+                  _baslangic != null &&
+                  (e.position - _baslangic!).distance > 10.0) {
+                _durumGuncelle(false);
+              }
+            }
+          : null,
+      onPointerUp: (_) {
+        _baslangic = null;
+        _durumGuncelle(false);
+      },
+      onPointerCancel: (_) {
+        _baslangic = null;
+        _durumGuncelle(false);
+      },
+      child: animasyonlu,
+    );
+
+    if (widget.onTap != null) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.etkin ? widget.onTap : null,
+        child: dinleyici,
+      );
+    }
+    return dinleyici;
   }
 }

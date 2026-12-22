@@ -1601,57 +1601,63 @@ class _CuzdanEkraniState extends State<CuzdanEkrani> {
                             Row(
                               children: [
                                 Expanded(
-                                  child: FilledButton.icon(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: Colors.white,
-                                      foregroundColor: GumusTema.turuncuKoyu,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(14),
+                                  child: GumusBasmaEfekti(
+                                    child: FilledButton.icon(
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: Colors.white,
+                                        foregroundColor: GumusTema.turuncuKoyu,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 11,
+                                        ),
                                       ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 11,
+                                      onPressed: () =>
+                                          qrBinisSheetGoster(context),
+                                      icon: const Icon(
+                                        Icons.qr_code_2_rounded,
+                                        size: 19,
                                       ),
-                                    ),
-                                    onPressed: () =>
-                                        qrBinisSheetGoster(context),
-                                    icon: const Icon(
-                                      Icons.qr_code_2_rounded,
-                                      size: 19,
-                                    ),
-                                    label: const Text(
-                                      'QR ile Bin',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
+                                      label: const Text(
+                                        'QR ile Bin',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
-                                  child: OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.white,
-                                      side: BorderSide(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.55),
+                                  child: GumusBasmaEfekti(
+                                    child: OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: Colors.white,
+                                        side: BorderSide(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.55),
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 11,
+                                        ),
                                       ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(14),
+                                      onPressed: () =>
+                                          _arkadasaGonderSheet(context),
+                                      icon: const Icon(
+                                        Icons.send_rounded,
+                                        size: 17,
                                       ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 11,
-                                      ),
-                                    ),
-                                    onPressed: () =>
-                                        _arkadasaGonderSheet(context),
-                                    icon: const Icon(
-                                      Icons.send_rounded,
-                                      size: 17,
-                                    ),
-                                    label: const Text(
-                                      'Bakiye Gönder',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
+                                      label: const Text(
+                                        'Bakiye Gönder',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1755,21 +1761,23 @@ class _CuzdanEkraniState extends State<CuzdanEkrani> {
                 SizedBox(
                   width: double.infinity,
                   height: 54,
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: GumusTema.turuncu,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                  child: GumusBasmaEfekti(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: GumusTema.turuncu,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
-                    ),
-                    onPressed: () => _odemeEkraniniAc(context),
-                    icon: const Icon(Icons.add_card_rounded, size: 21),
-                    label: const Text(
-                      'Bakiye Yükle',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                      onPressed: () => _odemeEkraniniAc(context),
+                      icon: const Icon(Icons.add_card_rounded, size: 21),
+                      label: const Text(
+                        'Bakiye Yükle',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),

@@ -4,6 +4,7 @@ import 'package:gumushane_ulasim/models/models.dart';
 import 'package:gumushane_ulasim/screens/profil_ekrani.dart';
 import 'package:gumushane_ulasim/services/hava_servisi.dart';
 import 'package:gumushane_ulasim/services/ulasim_provider.dart';
+import 'package:gumushane_ulasim/widgets/ortak.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -337,6 +338,36 @@ void main() {
 
       expect(find.text('Öğrenci Vize Durumu'), findsOneWidget);
       expect(find.text('Öğrenci Vizesini Yenile'), findsOneWidget);
+    });
+  });
+
+  group('Dokunma basma efekti (GumusBasmaEfekti)', () {
+    testWidgets('Basılıyken hafif içeri çöker, bırakılınca 1.0 olur ve onTap çalışır', (tester) async {
+      var tiklandi = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: GumusBasmaEfekti(
+                basiliOlcek: 0.96,
+                onTap: () => tiklandi = true,
+                child: const SizedBox(width: 120, height: 48, child: Text('Test')),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
+
+      final gesture = await tester.startGesture(tester.getCenter(find.text('Test')));
+      await tester.pump();
+      expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 0.96);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
+      expect(tiklandi, isTrue);
     });
   });
 }

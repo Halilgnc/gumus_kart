@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/models.dart';
 import '../theme/gumus_tema.dart';
+import 'ortak.dart';
 
 /// Harita görünüm katmanı modları (Apple / Google Haritalar kalitesinde).
 enum HaritaKatmanTipi { standart, uydu, arazi, gece }
@@ -1018,10 +1019,12 @@ class _PaylasSatiri extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Container(
+    return GumusBasmaEfekti(
+      basiliOlcek: 0.97,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: GumusTema.arkaPlanRengi(context),
@@ -1072,6 +1075,7 @@ class _PaylasSatiri extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

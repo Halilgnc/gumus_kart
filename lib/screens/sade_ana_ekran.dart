@@ -904,24 +904,39 @@ class _SadeAltOge extends StatelessWidget {
     final renk =
         secili ? GumusTema.turuncu : GumusTema.metinIkincilRengi(context);
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(ikon, size: 28, color: renk),
-            const SizedBox(height: 3),
-            Text(
-              etiket,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: secili ? FontWeight.w800 : FontWeight.w600,
-                color: renk,
+      child: GumusBasmaEfekti(
+        basiliOlcek: 0.94,
+        opaklikEfekti: false,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                decoration: BoxDecoration(
+                  color: secili
+                      ? GumusTema.seftaliRengi(context)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(ikon, size: 27, color: renk),
               ),
-            ),
-          ],
+              const SizedBox(height: 3),
+              Text(
+                etiket,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: secili ? FontWeight.w800 : FontWeight.w600,
+                  color: renk,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -941,27 +956,30 @@ class _SadeHedefButon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: GumusTema.kartDekorasyonu(context, yaricap: 20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-          child: Column(
-            children: [
-              Icon(ikon, size: 32, color: GumusTema.turuncu),
-              const SizedBox(height: 8),
-              Text(
-                baslik,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: GumusTema.metinAnaRengi(context),
+    return GumusBasmaEfekti(
+      basiliOlcek: 0.95,
+      child: Container(
+        decoration: GumusTema.kartDekorasyonu(context, yaricap: 20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+            child: Column(
+              children: [
+                Icon(ikon, size: 32, color: GumusTema.turuncu),
+                const SizedBox(height: 8),
+                Text(
+                  baslik,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: GumusTema.metinAnaRengi(context),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -984,53 +1002,56 @@ class _SadeGenisButon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: GumusTema.kartDekorasyonu(context, yaricap: 20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: GumusTema.seftaliRengi(context),
-                  borderRadius: BorderRadius.circular(14),
+    return GumusBasmaEfekti(
+      basiliOlcek: 0.97,
+      child: Container(
+        decoration: GumusTema.kartDekorasyonu(context, yaricap: 20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: GumusTema.seftaliRengi(context),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(ikon, color: GumusTema.turuncu, size: 26),
                 ),
-                child: Icon(ikon, color: GumusTema.turuncu, size: 26),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      baslik,
-                      style: TextStyle(
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w800,
-                        color: GumusTema.metinAnaRengi(context),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        baslik,
+                        style: TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          color: GumusTema.metinAnaRengi(context),
+                        ),
                       ),
-                    ),
-                    Text(
-                      altYazi,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: GumusTema.metinIkincilRengi(context),
+                      Text(
+                        altYazi,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          color: GumusTema.metinIkincilRengi(context),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 26,
-                color: GumusTema.metinIkincilRengi(context),
-              ),
-            ],
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 26,
+                  color: GumusTema.metinIkincilRengi(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),

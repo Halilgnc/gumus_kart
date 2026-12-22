@@ -326,7 +326,8 @@ class _CanliTakipEkraniState extends State<CanliTakipEkrani> {
                         final secili = h.id == aktifHat.id;
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
+                          child: GumusBasmaEfekti(
+                            basiliOlcek: 0.94,
                             onTap: () {
                               final yeniDuraklar = provider.hattinDuraklari(h);
                               final yeniRota = gercekciHatRotasi(yeniDuraklar);

@@ -253,18 +253,21 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Material(
-                      color: GumusTema.seftaliRengi(context),
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(
+                    GumusBasmaEfekti(
+                      basiliOlcek: 0.92,
+                      child: Material(
+                        color: GumusTema.seftaliRengi(context),
                         borderRadius: BorderRadius.circular(14),
-                        onTap: _yerDegistir,
-                        child: const SizedBox(
-                          width: 42,
-                          height: 42,
-                          child: Icon(
-                            Icons.swap_vert_rounded,
-                            color: GumusTema.turuncu,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: _yerDegistir,
+                          child: const SizedBox(
+                            width: 42,
+                            height: 42,
+                            child: Icon(
+                              Icons.swap_vert_rounded,
+                              color: GumusTema.turuncu,
+                            ),
                           ),
                         ),
                       ),
@@ -306,36 +309,39 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () => _enYakinDuraktanBasla(context),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: GumusTema.seftaliRengi(context),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.my_location_rounded,
-                              size: 13.5,
-                              color: turuncuVurgu,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'En yakın durağım',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
+                    GumusBasmaEfekti(
+                      basiliOlcek: 0.94,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => _enYakinDuraktanBasla(context),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: GumusTema.seftaliRengi(context),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.my_location_rounded,
+                                size: 13.5,
                                 color: turuncuVurgu,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Text(
+                                'En yakın durağım',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: turuncuVurgu,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -352,7 +358,8 @@ class _YolTarifiEkraniState extends State<YolTarifiEkrani> {
                     final secili = _nereyeId == hedef.$1;
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
+                      child: GumusBasmaEfekti(
+                        basiliOlcek: 0.94,
                         onTap: () => setState(() => _nereyeId = hedef.$1),
                         child: Container(
                           padding: const EdgeInsets.symmetric(

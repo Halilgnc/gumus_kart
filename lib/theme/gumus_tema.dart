@@ -101,6 +101,30 @@ class GumusTema {
     );
   }
 
+  static const PageTransitionsTheme _sayfaGecisTemasi = PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: _GumusSayfaGecisi(),
+      TargetPlatform.iOS: _GumusSayfaGecisi(),
+      TargetPlatform.macOS: _GumusSayfaGecisi(),
+      TargetPlatform.windows: _GumusSayfaGecisi(),
+      TargetPlatform.linux: _GumusSayfaGecisi(),
+    },
+  );
+
+  static ButtonStyle _ortakButonEfekti(Color dalgaRengi) => ButtonStyle(
+        animationDuration: const Duration(milliseconds: 120),
+        splashFactory: InkRipple.splashFactory,
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.pressed)) {
+            return dalgaRengi.withValues(alpha: 0.16);
+          }
+          if (states.contains(WidgetState.hovered)) {
+            return dalgaRengi.withValues(alpha: 0.06);
+          }
+          return null;
+        }),
+      );
+
   static ThemeData get acikTema {
     final base = ThemeData(
       useMaterial3: true,
@@ -131,8 +155,21 @@ class GumusTema {
         modalBackgroundColor: kartBeyaz,
         surfaceTintColor: Colors.transparent,
       ),
+      pageTransitionsTheme: _sayfaGecisTemasi,
+      filledButtonTheme: FilledButtonThemeData(
+        style: _ortakButonEfekti(Colors.white),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _ortakButonEfekti(turuncu),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: _ortakButonEfekti(turuncu),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: _ortakButonEfekti(turuncu),
+      ),
       dividerColor: ayirici,
-      splashFactory: InkSparkle.splashFactory,
+      splashFactory: InkRipple.splashFactory,
     );
   }
 
@@ -192,8 +229,51 @@ class GumusTema {
           borderSide: const BorderSide(color: turuncu, width: 1.5),
         ),
       ),
+      pageTransitionsTheme: _sayfaGecisTemasi,
+      filledButtonTheme: FilledButtonThemeData(
+        style: _ortakButonEfekti(Colors.white),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _ortakButonEfekti(turuncuAcik),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: _ortakButonEfekti(turuncuAcik),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: _ortakButonEfekti(turuncuAcik),
+      ),
       dividerColor: koyuAyirici,
-      splashFactory: InkSparkle.splashFactory,
+      splashFactory: InkRipple.splashFactory,
+    );
+  }
+}
+
+/// Yaylanma olmadan yumuşak kayma + solma sağlayan sayfa geçiş animasyonu.
+class _GumusSayfaGecisi extends PageTransitionsBuilder {
+  const _GumusSayfaGecisi();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final egri = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: egri,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.05, 0),
+          end: Offset.zero,
+        ).animate(egri),
+        child: child,
+      ),
     );
   }
 }

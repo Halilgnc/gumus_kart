@@ -699,55 +699,73 @@ class _YoneticiAltMenu extends StatelessWidget {
               final secili = i == seciliIndex;
               final renk = secili ? GumusTema.turuncu : pasifRenk;
               return Expanded(
-                child: InkWell(
-                  onTap: () => onSecildi(i),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Icon(
-                            secili ? ogeler[i].$2 : ogeler[i].$1,
-                            color: renk,
-                            size: 23,
+                child: GumusBasmaEfekti(
+                  basiliOlcek: 0.94,
+                  opaklikEfekti: false,
+                  child: InkWell(
+                    onTap: () => onSecildi(i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
                           ),
-                          if (i == 1 && bekleyenSayisi > 0)
-                            Positioned(
-                              right: -7,
-                              top: -4,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 1,
-                                ),
-                                decoration: const BoxDecoration(
-                                  color: GumusTema.turuncu,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Text(
-                                  '$bekleyenSayisi',
-                                  style: const TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: secili
+                                ? GumusTema.seftaliRengi(context)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Icon(
+                                secili ? ogeler[i].$2 : ogeler[i].$1,
+                                color: renk,
+                                size: 22,
+                              ),
+                              if (i == 1 && bekleyenSayisi > 0)
+                                Positioned(
+                                  right: -7,
+                                  top: -4,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1,
+                                    ),
+                                    decoration: const BoxDecoration(
+                                      color: GumusTema.turuncu,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      '$bekleyenSayisi',
+                                      style: const TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        ogeler[i].$3,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight:
-                              secili ? FontWeight.w700 : FontWeight.w500,
-                          color: renk,
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 3),
+                        Text(
+                          ogeler[i].$3,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight:
+                                secili ? FontWeight.w700 : FontWeight.w500,
+                            color: renk,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

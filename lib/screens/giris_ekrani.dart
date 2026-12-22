@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../services/hesap_servisi.dart';
 import '../services/ulasim_provider.dart';
 import '../theme/gumus_tema.dart';
+import '../widgets/ortak.dart';
 import 'ana_ekran.dart';
 import 'sade_ana_ekran.dart';
 import 'yonetici_ekrani.dart';
@@ -499,24 +500,27 @@ class _GirisEkraniState extends State<GirisEkrani> {
             SizedBox(
               width: double.infinity,
               height: 52,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: GumusTema.turuncu,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+              child: GumusBasmaEfekti(
+                etkin: !_islemSuruyor,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: GumusTema.turuncu,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
                   ),
-                ),
-                onPressed: _islemSuruyor
-                    ? null
-                    : () => _kayitModu
-                        ? _kayitOl(provider)
-                        : _girisYap(provider),
-                child: Text(
-                  _kayitModu ? 'Ücretsiz Hesap Oluştur' : 'Giriş Yap',
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
+                  onPressed: _islemSuruyor
+                      ? null
+                      : () => _kayitModu
+                          ? _kayitOl(provider)
+                          : _girisYap(provider),
+                  child: Text(
+                    _kayitModu ? 'Ücretsiz Hesap Oluştur' : 'Giriş Yap',
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -560,19 +564,21 @@ class _GirisEkraniState extends State<GirisEkrani> {
             SizedBox(
               width: double.infinity,
               height: 50,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: GumusTema.metinAnaRengi(context),
-                  side: BorderSide(color: GumusTema.kenarlikRengi(context)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+              child: GumusBasmaEfekti(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: GumusTema.metinAnaRengi(context),
+                    side: BorderSide(color: GumusTema.kenarlikRengi(context)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
                   ),
-                ),
-                onPressed: () => _misafirGirisi(provider),
-                icon: const Icon(Icons.explore_outlined, size: 20),
-                label: const Text(
-                  'Misafir Olarak Devam Et',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  onPressed: () => _misafirGirisi(provider),
+                  icon: const Icon(Icons.explore_outlined, size: 20),
+                  label: const Text(
+                    'Misafir Olarak Devam Et',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),
@@ -580,19 +586,23 @@ class _GirisEkraniState extends State<GirisEkrani> {
             SizedBox(
               width: double.infinity,
               height: 46,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: turuncuVurgu,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+              child: GumusBasmaEfekti(
+                etkin: !_islemSuruyor,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: turuncuVurgu,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                ),
-                onPressed:
-                    _islemSuruyor ? null : () => _yoneticiHizliGiris(provider),
-                icon: const Icon(Icons.admin_panel_settings_outlined, size: 19),
-                label: const Text(
-                  'Belediye Yönetici Girişi (Demo)',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  onPressed:
+                      _islemSuruyor ? null : () => _yoneticiHizliGiris(provider),
+                  icon:
+                      const Icon(Icons.admin_panel_settings_outlined, size: 19),
+                  label: const Text(
+                    'Belediye Yönetici Girişi (Demo)',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),

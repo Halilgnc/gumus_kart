@@ -398,39 +398,43 @@ class _DinamikQrBinisSheetState extends State<_DinamikQrBinisSheet> {
             SizedBox(
               width: double.infinity,
               height: 50,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: GumusTema.turuncu,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+              child: GumusBasmaEfekti(
+                basiliOlcek: 0.96,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: GumusTema.turuncu,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                ),
-                onPressed: () {
-                  final basarili = provider.qrBinisYap(
-                    _seciliHat,
-                    kisaMesafe: !kart.ucretsizMi && !aktarmaGecerli && _kisaMesafe,
-                  );
-                  final oto = provider.sonOtomatikDolumTutariTuket();
-                  final hataMesaji = provider.sonBinisHataMesajiTuket();
-                  Navigator.pop(context);
-                  final mesaj = basarili
-                      ? (kart.ucretsizMi
-                          ? '${_seciliHat.kod} hattında ücretsiz biniş başarılı! İyi yolculuklar.'
-                          : '${_seciliHat.kod} hattında ${tlFormatla(seciliUcret)}${aktarmaGecerli ? ' (aktarma indirimli)' : ''} biniş başarılı!'
-                              '${oto != null ? ' Otomatik dolum ile +${tlFormatla(oto)} yüklendi.' : ''}')
-                      : (hataMesaji ??
-                          'Yetersiz bakiye! Lütfen Gümüş Kart\'ınıza bakiye yükleyin.');
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(mesaj)),
-                  );
-                },
-                icon: const Icon(Icons.contactless_outlined),
-                label: Text(
-                  kart.ucretsizMi
-                      ? '${_seciliHat.kod} · Ücretsiz Binişi Simüle Et'
-                      : '${_seciliHat.kod} · ${tlFormatla(seciliUcret)} Binişi Simüle Et',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  onPressed: () {
+                    final basarili = provider.qrBinisYap(
+                      _seciliHat,
+                      kisaMesafe:
+                          !kart.ucretsizMi && !aktarmaGecerli && _kisaMesafe,
+                    );
+                    final oto = provider.sonOtomatikDolumTutariTuket();
+                    final hataMesaji = provider.sonBinisHataMesajiTuket();
+                    Navigator.pop(context);
+                    final mesaj = basarili
+                        ? (kart.ucretsizMi
+                            ? '${_seciliHat.kod} hattında ücretsiz biniş başarılı! İyi yolculuklar.'
+                            : '${_seciliHat.kod} hattında ${tlFormatla(seciliUcret)}${aktarmaGecerli ? ' (aktarma indirimli)' : ''} biniş başarılı!'
+                                '${oto != null ? ' Otomatik dolum ile +${tlFormatla(oto)} yüklendi.' : ''}')
+                        : (hataMesaji ??
+                            'Yetersiz bakiye! Lütfen Gümüş Kart\'ınıza bakiye yükleyin.');
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(mesaj)),
+                    );
+                  },
+                  icon: const Icon(Icons.contactless_outlined),
+                  label: Text(
+                    kart.ucretsizMi
+                        ? '${_seciliHat.kod} · Ücretsiz Binişi Simüle Et'
+                        : '${_seciliHat.kod} · ${tlFormatla(seciliUcret)} Binişi Simüle Et',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),
@@ -456,23 +460,25 @@ class _TarifeSecenekKarti extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          color: secili
-              ? GumusTema.seftaliRengi(context)
-              : GumusTema.arkaPlanRengi(context),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color:
-                secili ? GumusTema.turuncu : GumusTema.kenarlikRengi(context),
-            width: secili ? 1.6 : 1,
+    return GumusBasmaEfekti(
+      basiliOlcek: 0.96,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          decoration: BoxDecoration(
+            color: secili
+                ? GumusTema.seftaliRengi(context)
+                : GumusTema.arkaPlanRengi(context),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color:
+                  secili ? GumusTema.turuncu : GumusTema.kenarlikRengi(context),
+              width: secili ? 1.6 : 1,
+            ),
           ),
-        ),
-        child: Column(
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -497,6 +503,7 @@ class _TarifeSecenekKarti extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
